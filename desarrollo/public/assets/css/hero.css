@@ -28,7 +28,7 @@
 
     background-repeat: no-repeat;
 
-    animation: heroZoom 15s ease-in-out infinite alternate;
+     animation: heroZoom 15s ease-in-out infinite alternate; 
 }
 
 .hero-overlay{

@@ -17,6 +17,10 @@ BARRA DE NAVEGACION PRINCIPAL
 
     </div>
 
+    <button class="menu-toggle" type="button" aria-label="Abrir menú">
+        ☰
+    </button>
+
     <ul>
         <li><a href = "index.php?pagina=inicio">Inicio</a></li>
         <li><a href = "#">Nosotros</a></li>
