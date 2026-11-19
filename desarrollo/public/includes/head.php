@@ -52,7 +52,7 @@ Este archivo sera reutilizado por todas las paginas del sitio
         <link rel="stylesheet" href="assets/css/navbar.css">
         <link rel="stylesheet" href="assets/css/hero.css">
         <link rel="stylesheet" href="assets/css/animations.css">
-        <link rel="stylesheet" href="assets/css/responsive.css">
         <link rel="stylesheet" href="assets/css/style.css">
+        <link rel="stylesheet" href="assets/css/responsive.css">
 
 </head>

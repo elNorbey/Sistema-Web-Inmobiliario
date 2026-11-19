@@ -92,3 +92,7 @@ nav a:hover {
     color: var(--primary-color);
 
 }
+
+.menu-toggle {
+    display: none;
+}

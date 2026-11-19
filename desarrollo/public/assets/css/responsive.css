@@ -1,0 +1,233 @@
+/* ==============================================
+        DEPARTAMENTOS - TELEFONO
+============================================== */
+
+@media (max-width: 768px) {
+
+    .departamentos {
+        padding: 70px 20px;
+    }
+
+    .departamentos h2 {
+        font-size: 2rem;
+        line-height: 1.15;
+        margin-bottom: 18px;
+    }
+
+    .departamentos > .container > p {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 40px;
+    }
+
+    .departamentos-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .departamento-card img {
+        height: 220px;
+    }
+
+    .departamento-info {
+        padding: 25px;
+    }
+
+    .departamento-info p {
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .departamento-info p:last-child {
+        margin-bottom: 0;
+    }
+
+    .departamento-info .disponibles {
+        margin-top: 15px;
+    }
+
+    .departamento-info h3 {
+        font-size: 1.7rem;
+    }
+
+    /* NAVBAR - TELEFONO */
+
+    .navbar {
+        width: 100%;
+        padding: 18px 20px;
+        position: fixed;
+    }
+
+    .navbar .logo {
+        font-size: 1.7rem;
+    }
+
+    .menu-toggle {
+        display: block !important;
+
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+
+        background: transparent;
+        border: none;
+
+        color: var(--white);
+        font-size: 1.8rem;
+        line-height: 1;
+
+        z-index: 1001;
+    }
+
+    .navbar-clara .menu-toggle {
+        color: var(--primary-color);
+    }
+
+    .navbar ul {
+        display: none;
+    }
+
+    .navbar ul.menu-abierto {
+        display: flex;
+        flex-direction: column;
+
+        position: absolute;
+        top: 100%;
+        left: 0;
+
+        width: 100%;
+        padding: 25px 25px 30px;
+
+        gap: 5px;
+
+        background: rgba(31, 77, 59, 0.98);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .navbar ul.menu-abierto li {
+        width: 100%;
+    }
+
+    .navbar ul.menu-abierto a {
+        display: block;
+        width: 100%;
+
+        padding: 13px 5px;
+
+        color: var(--white);
+        font-size: 1rem;
+    }
+
+    /* ==============================================
+        BENEFICIOS - TELEFONO
+    ============================================== */
+
+    .beneficios {
+        padding: 70px 20px;
+    }
+
+    .beneficios-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    /* ==============================================
+        FOOTER - TELEFONO
+    ============================================== */
+
+    .footer {
+        padding-top: 60px;
+    }
+
+    .footer-contenido {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding-bottom: 40px;
+    }
+
+    /* ==============================================
+        SOBRE NOSOTROS - TELEFONO
+    ============================================== */
+
+    .sobre-nosotros {
+        padding: 70px 20px;
+    }
+
+    .sobre-nosotros-contenido {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .sobre-nosotros-imagen img {
+        height: 320px;
+    }
+
+    /* ==============================================
+        HERO - TELEFONO
+    ============================================== */
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+        line-height: 1.1;
+        margin-bottom: 20px;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        padding: 0 10px;
+    }
+
+    /* Evitar overflow causado por el zoom del hero */
+
+    .hero {
+        animation: none;
+    }
+
+    /* ==============================================
+        TERRENOS DESTACADOS - TELEFONO
+    ============================================== */
+
+    .terrenos-destacados {
+        padding: 70px 20px;
+    }
+
+    .terrenos-destacados h2 {
+        font-size: 2.5rem;
+        line-height: 1.15;
+        margin-bottom: 18px;
+    }
+
+    .terrenos-destacados > .container > p {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 40px;
+    }
+
+    .terreno-card {
+        flex: 0 0 calc(100vw - 70px);
+    }
+
+    /* ==============================================
+        SOBRE NOSOTROS - TEXTO TELEFONO
+    ============================================== */
+
+    .sobre-nosotros-info h2 {
+        font-size: 2.2rem;
+        line-height: 1.15;
+    }
+
+    .sobre-nosotros-info > p:not(.sobre-nosotros-etiqueta) {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    .sobre-nosotros-btn {
+        padding: 14px 28px;
+        font-size: 0.95rem;
+        margin-top: 25px;
+    }
+
+}

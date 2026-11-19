@@ -1,0 +1,16 @@
+<script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('.navbar ul');
+
+    menuToggle.addEventListener('click', () => {
+        menu.classList.toggle('menu-abierto');
+
+        if (menu.classList.contains('menu-abierto')) {
+            menuToggle.textContent = '✕';
+            menuToggle.setAttribute('aria-label', 'Cerrar menú');
+        } else {
+            menuToggle.textContent = '☰';
+            menuToggle.setAttribute('aria-label', 'Abrir menú');
+        }
+    });
+</script>
