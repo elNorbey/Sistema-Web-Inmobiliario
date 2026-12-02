@@ -1,6 +1,11 @@
 
 <?php
 
+// Asegurar la disponibilidad de los datos de contacto
+if (!isset($contactoEmpresa)) {
+    $contactoEmpresa = require __DIR__ . '/../includes/configuracion-contacto.php';
+}
+
 // Identificador del terreno recibido por la URL
 $idTerreno = $_GET['id'] ?? null;
 
@@ -432,13 +437,55 @@ $fotoInicial = 0;
         información sobre esta propiedad.
     </p>
 
-    <div class="detalle-contacto-pendiente">
+    
+<div class="detalle-contacto-acciones">
 
-        <span>Información de contacto</span>
+    <!-- WHATSAPP -->
+    <a
+        href="<?= htmlspecialchars(
+            $contactoEmpresa['whatsapp_url'] . '?text=' . rawurlencode(
+                'Hola, estoy interesado en ' .
+                $terreno['nombre'] . ' ubicado en ' .
+                $terreno['ubicacion'] .
+                '. ¿Podrían brindarme más información?'
+            ),
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="detalle-contacto-boton contacto-whatsapp">
 
-        <strong>Datos oficiales por configurar</strong>
+        <span>◉</span>
+        Contactar por WhatsApp
 
-    </div>
+    </a>
+
+    <!-- TELÉFONO -->
+    <a
+        href="<?= htmlspecialchars($contactoEmpresa['telefono_url']) ?>"
+        class="detalle-contacto-boton contacto-telefono">
+
+        <span>☎</span>
+        Llamar directamente
+
+    </a>
+
+    <!-- CORREO -->
+    <a
+        href="<?= htmlspecialchars(
+            $contactoEmpresa['correo_url'] .
+            '?subject=' . rawurlencode('Consulta sobre ' . $terreno['nombre'])
+        ) ?>"
+        class="detalle-contacto-boton contacto-correo">
+
+        <span>✉</span>
+        Enviar correo electrónico
+
+    </a>
+
+</div>
+
 
 </section>
 </aside>
@@ -446,6 +493,87 @@ $fotoInicial = 0;
 
 </div>
 <!-- FIN DISTRIBUCIÓN PRINCIPAL -->
+
+
+<!-- TERRENOS RELACIONADOS -->
+<section class="terrenos-relacionados">
+
+    <div class="terrenos-relacionados-encabezado">
+
+        <p>DESCUBRE MÁS OPCIONES</p>
+
+        <h2>Terrenos relacionados</h2>
+
+    </div>
+
+    <div class="terrenos-relacionados-grid">
+
+        <?php
+        $contadorRelacionados = 0;
+
+        foreach ($terrenos as $idRelacionado => $terrenoRelacionado):
+
+            if ((int)$idRelacionado === (int)$idTerreno) {
+                continue;
+            }
+
+            if ($contadorRelacionados >= 3) {
+                break;
+            }
+
+            $contadorRelacionados++;
+        ?>
+
+            <article class="terreno-relacionado-card">
+
+                <a href="index.php?pagina=detalle-terreno&id=<?= (int)$idRelacionado ?>">
+
+                    <div class="terreno-relacionado-imagen">
+
+                        <img
+                            src="assets/img/terrenos/<?= htmlspecialchars($terrenoRelacionado['imagen'], ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($terrenoRelacionado['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                        >
+
+                    </div>
+
+                    <div class="terreno-relacionado-info">
+
+                        <p>
+                            <?= htmlspecialchars($terrenoRelacionado['ubicacion'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+
+                        <h3>
+                            <?= htmlspecialchars($terrenoRelacionado['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                        </h3>
+
+                        <div class="terreno-relacionado-datos">
+
+                            <span>
+                                <?= number_format($terrenoRelacionado['area']) ?> m²
+                            </span>
+
+                            <strong>
+                                Q <?= number_format($terrenoRelacionado['precio']) ?>
+                            </strong>
+
+                        </div>
+
+                        <span class = "terreno-relacionado-boton">
+                            ver detalles →
+                        </span>
+
+                    </div>
+
+                </a>
+
+            </article>
+
+        <?php endforeach; ?>
+
+    </div>
+
+</section>
 
 
 <!-- DATOS DEL CARRUSEL PARA JAVASCRIPT -->

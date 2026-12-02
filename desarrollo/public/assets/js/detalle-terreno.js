@@ -13,6 +13,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const miniaturas = document.getElementById('galeriaMiniaturas');
     const contador = document.getElementById('galeriaContador');
 
+    // =========================================
+// CAMBIO DE COLOR DEL NAVBAR AL DESPLAZARSE
+// =========================================
+
+const navbar = document.querySelector('.navbar');
+const hero = document.querySelector('.detalle-hero');
+
+if (navbar && hero) {
+
+    function actualizarNavbar() {
+
+        const limite =
+            hero.getBoundingClientRect().bottom +
+            window.scrollY -
+            navbar.offsetHeight;
+
+        navbar.classList.toggle(
+            'navbar-clara',
+            window.scrollY > limite
+        );
+
+    }
+
+    actualizarNavbar();
+
+    window.addEventListener(
+        'scroll',
+        actualizarNavbar,
+        { passive: true }
+    );
+
+    window.addEventListener('resize', actualizarNavbar);
+
+}
+
     // Comprobar que estamos en la página de detalle
     if (!datosFotos || !fotoHero || !fotoGaleria || !miniaturas) {
         return;

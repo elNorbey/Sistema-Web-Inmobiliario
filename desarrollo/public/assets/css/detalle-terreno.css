@@ -1161,3 +1161,304 @@ html {
 .detalle-galeria-miniatura:hover {
     border-color: #C8A14A;
 }
+
+
+/* =========================================
+   AJUSTE GENERAL DEL ANCHO
+   DISEÑO APROBADO CJINVERSIONES
+========================================= */
+
+.detalle-breadcrumb,
+.detalle-contenido-layout,
+.terrenos-relacionados {
+    width: calc(100% - 80px);
+    max-width: 1680px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   TERRENOS RELACIONADOS
+========================================= */
+
+.terrenos-relacionados {
+    margin-top: 65px;
+    padding-top: 35px;
+    border-top: 1px solid #E8E5DC;
+}
+
+.terrenos-relacionados-encabezado {
+    margin-bottom: 28px;
+}
+
+.terrenos-relacionados-encabezado p {
+    color: #B18A38;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.terrenos-relacionados-encabezado h2 {
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 2rem;
+}
+
+.terrenos-relacionados-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.terreno-relacionado-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #E8E5DC;
+    border-radius: 13px;
+    box-shadow: 0 5px 20px rgba(23, 61, 50, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.terreno-relacionado-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(23, 61, 50, 0.12);
+}
+
+.terreno-relacionado-card a {
+    display: block;
+    color: inherit;
+}
+
+.terreno-relacionado-imagen {
+    height: 230px;
+    overflow: hidden;
+    background: #F3F5F0;
+}
+
+.terreno-relacionado-imagen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.terreno-relacionado-card:hover .terreno-relacionado-imagen img {
+    transform: scale(1.04);
+}
+
+.terreno-relacionado-info {
+    padding: 22px;
+}
+
+.terreno-relacionado-info p {
+    color: #66756B;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.terreno-relacionado-info h3 {
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+}
+
+.terreno-relacionado-datos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid #E8E5DC;
+}
+
+.terreno-relacionado-datos span {
+    color: #66756B;
+    font-size: 0.9rem;
+}
+
+.terreno-relacionado-datos strong {
+    color: #1F4D3B;
+    font-size: 1.05rem;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .terrenos-relacionados-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .detalle-breadcrumb,
+    .detalle-contenido-layout,
+    .terrenos-relacionados {
+        width: calc(100% - 36px);
+    }
+
+    .terrenos-relacionados-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .terreno-relacionado-imagen {
+        height: 220px;
+    }
+
+    .terrenos-relacionados-encabezado h2 {
+        font-size: 1.6rem;
+    }
+
+}
+
+
+/* =========================================
+   BOTONES DE CONTACTO - CJINVERSIONES
+========================================= */
+
+.detalle-contacto-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.detalle-contacto-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+
+    transition: background 0.3s ease,
+                color 0.3s ease,
+                transform 0.3s ease;
+}
+
+.detalle-contacto-boton:hover {
+    transform: translateY(-2px);
+}
+
+.detalle-contacto-boton span {
+    font-size: 1.15rem;
+}
+
+/* WHATSAPP */
+
+.contacto-whatsapp {
+    background: #1F7A4D;
+    color: #FFFFFF;
+}
+
+.contacto-whatsapp:hover {
+    background: #155D39;
+    color: #FFFFFF;
+}
+
+/* TELÉFONO */
+
+.contacto-telefono {
+    background: #173D32;
+    color: #FFFFFF;
+}
+
+.contacto-telefono:hover {
+    background: #C8A14A;
+    color: #FFFFFF;
+}
+
+/* CORREO */
+
+.contacto-correo {
+    background: #FFFFFF;
+    color: #173D32;
+    border: 1px solid #D9DFD8;
+}
+
+.contacto-correo:hover {
+    background: #F5F1E5;
+    border-color: #C8A14A;
+    color: #173D32;
+}
+
+/* =========================================
+   BOTONES DE TERRENOS RELACIONADOS
+========================================= */
+
+.terreno-relacionado-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 18px;
+    padding: 11px 20px;
+
+    background: #1F4D3B;
+    color: #FFFFFF;
+
+    border-radius: 7px;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    transition: background 0.3s ease,
+                transform 0.3s ease;
+}
+
+.terreno-relacionado-boton:hover {
+    background: #C8A14A;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   CONTROLES DEL HERO EN MOVILES
+========================================= */
+
+@media (max-width: 768px) {
+
+    /* Flechas centradas sobre la fotografía */
+    .detalle-hero .carrusel-flecha {
+        top: 125px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .detalle-hero .carrusel-anterior {
+        left: 10px;
+    }
+
+    .detalle-hero .carrusel-siguiente {
+        right: 10px;
+    }
+
+    /* Indicadores en la parte inferior de la foto */
+    .detalle-hero .carrusel-indicadores {
+        top: 185px;
+        bottom: auto;
+    }
+
+}
+

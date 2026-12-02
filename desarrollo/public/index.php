@@ -25,6 +25,8 @@ declare(strict_types = 1);
 
 $pagina = $_GET['pagina'] ?? 'inicio';
 
+$contactoEmpresa = require __DIR__ . '/includes/configuracion-contacto.php';
+
 ?>
 
 <!DOCTYPE html>

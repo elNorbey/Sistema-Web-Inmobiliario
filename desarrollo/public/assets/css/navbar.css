@@ -121,3 +121,21 @@ nav a:hover {
     color: #C8A14A;
 
 }
+
+/* =========================================
+   NAVBAR CLARO - DETALLE DE TERRENOS
+========================================= */
+
+.pagina-detalle nav.navbar-clara {
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pagina-detalle nav.navbar-clara .logo,
+.pagina-detalle nav.navbar-clara a {
+    color: var(--primary-color);
+}
+
+.pagina-detalle nav.navbar-clara a:hover {
+    color: var(--secondary-color);
+}
