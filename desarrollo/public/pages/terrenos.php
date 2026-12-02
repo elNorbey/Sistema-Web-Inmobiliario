@@ -147,8 +147,10 @@
 
                     </div>
 
-                    <a href="#">
+                    <a href="index.php?pagina=detalle-terreno&id=1">
+
                         Ver detalles →
+
                     </a>
 
                 </div>
@@ -184,7 +186,7 @@
 
                     </div>
 
-                    <a href="#">
+                    <a href="index.php?pagina=detalle-terreno&id=2"> 
                         Ver detalles →
                     </a>
 
@@ -221,7 +223,7 @@
 
                     </div>
 
-                    <a href="#">
+                    <a href="index.php?pagina=detalle-terreno&id=3">
                         Ver detalles →
                     </a>
 
@@ -256,7 +258,9 @@
                         <span>Q 250,000</span>
                     </div>
 
-                    <a href="#">Ver detalles →</a>
+                    <a href="index.php?pagina=detalle-terreno&id=4">
+                        Ver detalles →
+                    </a>
 
                 </div>
 
@@ -289,7 +293,9 @@
                         <span>Q 100,000</span>
                     </div>
 
-                    <a href="#">Ver detalles →</a>
+                    <a href="index.php?pagina=detalle-terreno&id=5">
+                        Ver detalles →
+                    </a>
 
                 </div>
 
@@ -322,7 +328,9 @@
                         <span>Q 325,000</span>
                     </div>
 
-                    <a href="#">Ver detalles →</a>
+                    <a href="index.php?pagina=detalle-terreno&id=6">
+                        Ver detalles →
+                    </a>
 
                 </div>
 

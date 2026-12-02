@@ -55,4 +55,10 @@ Este archivo sera reutilizado por todas las paginas del sitio
         <link rel="stylesheet" href="assets/css/style.css">
         <link rel="stylesheet" href="assets/css/responsive.css">
 
+        <?php if (($_GET['pagina'] ?? 'inicio') === 'detalle-terreno'): ?>
+
+            <link rel="stylesheet" href="assets/css/detalle-terreno.css">
+
+        <?php endif; ?>
+
 </head>

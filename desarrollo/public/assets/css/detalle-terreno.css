@@ -1,0 +1,1163 @@
+
+/* =========================================
+   DETALLE DE TERRENOS - CJINVERSIONES
+========================================= */
+
+/* CONTENEDOR PRINCIPAL */
+
+.detalle-terreno {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 45px 35px;
+    color: #173D32;
+}
+
+
+/* ENCABEZADO DEL TERRENO */
+
+.detalle-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #E8E5DC;
+}
+
+.detalle-titulo {
+    flex: 1;
+}
+
+.detalle-titulo h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 10px 0;
+    color: #173D32;
+}
+
+.detalle-ubicacion {
+    color: #66756B;
+    font-size: 1rem;
+    margin-bottom: 12px;
+}
+
+.detalle-estado {
+    display: inline-block;
+    background: #E6EFE9;
+    color: #1F4D3B;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+
+/* PRECIO */
+
+.detalle-precio {
+    background: #F7F4EA;
+    padding: 25px 35px;
+    border-radius: 14px;
+    border-left: 4px solid #C8A14A;
+    min-width: 250px;
+}
+
+.detalle-precio span {
+    color: #66756B;
+    font-size: 0.9rem;
+}
+
+.detalle-precio h2 {
+    font-family: Georgia, serif;
+    font-size: 2rem;
+    color: #173D32;
+    margin-top: 8px;
+}
+
+
+/* IMAGEN PRINCIPAL */
+
+.detalle-galeria {
+    margin-top: 35px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #F3F5F0;
+}
+
+.detalle-galeria img {
+    display: block;
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.4s ease;
+}
+
+.detalle-galeria img:hover {
+    transform: scale(1.02);
+}
+
+
+/* INFORMACIÓN DEL TERRENO */
+
+.detalle-informacion {
+    margin-top: 45px;
+}
+
+.detalle-informacion h2 {
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    margin-bottom: 22px;
+    color: #173D32;
+}
+
+.detalle-caracteristicas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.detalle-caracteristica {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #F7F4EA;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #EEE9DB;
+}
+
+.detalle-caracteristica span {
+    color: #66756B;
+    font-size: 0.95rem;
+}
+
+.detalle-caracteristica strong {
+    font-size: 1.15rem;
+    color: #173D32;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .detalle-terreno {
+        padding: 30px 18px;
+    }
+
+    .detalle-encabezado {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    .detalle-titulo h1 {
+        font-size: 2rem;
+    }
+
+    .detalle-precio {
+        min-width: auto;
+    }
+
+    .detalle-precio h2 {
+        font-size: 1.8rem;
+    }
+
+    .detalle-galeria {
+        margin-top: 25px;
+    }
+
+    .detalle-galeria img {
+        height: 280px;
+    }
+
+    .detalle-caracteristicas {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-informacion h2 {
+        font-size: 1.5rem;
+    }
+}
+
+/* =========================================
+   ESPACIO PARA EL NAVBAR FIJO
+========================================= */
+
+.pagina-detalle .detalle-terreno {
+    padding-top: 125px;
+}
+
+@media (max-width: 768px) {
+
+    .pagina-detalle .detalle-terreno {
+        padding-top: 105px;
+    }
+
+}
+
+
+/* =========================================
+   HERO PANORÁMICO - DETALLE DE TERRENO
+========================================= */
+
+.detalle-hero {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    overflow: hidden;
+    border-radius: 14px;
+    isolation: isolate;
+    background: #173D32;
+}
+
+/* FOTOGRAFÍA PRINCIPAL */
+
+.detalle-hero-imagen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: -2;
+}
+
+/* CAPA OSCURA */
+
+.detalle-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(10, 35, 25, 0.25) 0%,
+        rgba(10, 35, 25, 0.12) 45%,
+        rgba(10, 35, 25, 0.35) 100%
+    );
+    z-index: -1;
+}
+
+/* TARJETA FLOTANTE */
+
+.detalle-hero-tarjeta {
+    position: relative;
+    width: min(430px, 40%);
+    margin-left: auto;
+    margin-right: 55px;
+    top: 50px;
+    margin-bottom: 100px;
+    padding: 32px;
+    background: #FFFFFF;
+    border-radius: 15px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+/* ETIQUETA */
+
+.detalle-hero-etiqueta {
+    display: inline-block;
+    padding: 7px 14px;
+    background: #E8F0E9;
+    color: #1F4D3B;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+/* NOMBRE DEL TERRENO */
+
+.detalle-hero-tarjeta h1 {
+    margin: 18px 0 10px;
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+/* UBICACIÓN */
+
+.detalle-hero-ubicacion {
+    color: #66756B;
+    font-size: 0.95rem;
+    margin-bottom: 22px;
+}
+
+/* PRECIO */
+
+.detalle-hero-precio {
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 2rem;
+    margin-bottom: 22px;
+}
+
+/* DATOS DEL TERRENO */
+
+.detalle-hero-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding: 20px 0;
+    border-top: 1px solid #E8E5DC;
+    border-bottom: 1px solid #E8E5DC;
+}
+
+.detalle-hero-dato {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.detalle-hero-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #F5F1E5;
+    color: #B18A38;
+    font-size: 1.2rem;
+}
+
+.detalle-hero-dato strong,
+.detalle-hero-dato small {
+    display: block;
+}
+
+.detalle-hero-dato strong {
+    color: #173D32;
+    font-size: 0.9rem;
+}
+
+.detalle-hero-dato small {
+    color: #7A827C;
+    font-size: 0.72rem;
+    margin-top: 4px;
+}
+
+/* BOTÓN VER DETALLES */
+
+.detalle-hero-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: #1F4D3B;
+    color: #FFFFFF;
+    font-weight: 600;
+    transition: background 0.3s ease;
+}
+
+.detalle-hero-boton:hover {
+    background: #C8A14A;
+    color: #FFFFFF;
+}
+
+
+/* =========================================
+   RESPONSIVE DEL HERO
+========================================= */
+
+@media (max-width: 768px) {
+
+    .detalle-hero {
+        min-height: auto;
+        padding: 210px 15px 20px;
+        border-radius: 10px;
+    }
+
+    .detalle-hero-imagen {
+        height: 250px;
+        object-position: center;
+    }
+
+    .detalle-hero-overlay {
+        height: 250px;
+        bottom: auto;
+    }
+
+    .detalle-hero-tarjeta {
+        width: 100%;
+        margin: 0;
+        top: auto;
+        margin-bottom: 0;
+        padding: 24px 20px;
+    }
+
+    .detalle-hero-tarjeta h1 {
+        font-size: 1.65rem;
+    }
+
+    .detalle-hero-precio {
+        font-size: 1.7rem;
+    }
+
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+#caracteristicas-terreno {
+    scroll-margin-top: 100px;
+}
+
+
+/* =========================================
+   MIGAS DE PAN
+========================================= */
+
+.detalle-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0;
+    font-size: 0.85rem;
+    color: #7A827C;
+}
+
+.detalle-breadcrumb a {
+    color: #1F4D3B;
+    transition: color 0.3s;
+}
+
+.detalle-breadcrumb a:hover {
+    color: #C8A14A;
+}
+
+
+/* =========================================
+   CARACTERÍSTICAS DEL TERRENO
+========================================= */
+
+.detalle-informacion {
+    margin-top: 35px;
+}
+
+.detalle-informacion h2,
+.detalle-descripcion h2 {
+    font-family: var(--title-font);
+    font-size: 1.8rem;
+    color: #173D32;
+    margin-bottom: 22px;
+}
+
+.detalle-caracteristicas {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.detalle-caracteristica {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 155px;
+    padding: 20px 12px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E8E5DC;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(23, 61, 50, 0.04);
+}
+
+.caracteristica-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #F5F1E5;
+    color: #B18A38;
+    font-size: 1.4rem;
+}
+
+.detalle-caracteristica strong {
+    color: #173D32;
+    font-size: 0.95rem;
+}
+
+.detalle-caracteristica small {
+    color: #7A827C;
+    font-size: 0.78rem;
+}
+
+
+/* =========================================
+   DESCRIPCIÓN E IDEAL PARA
+========================================= */
+
+.detalle-descripcion {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr);
+    gap: 30px;
+    align-items: start;
+    margin-top: 45px;
+}
+
+.detalle-descripcion-texto p {
+    color: #66756B;
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+.detalle-ideal {
+    padding: 25px;
+    border-radius: 12px;
+    background: #F5F1E5;
+    border-left: 4px solid #C8A14A;
+}
+
+.detalle-ideal h3 {
+    margin-bottom: 18px;
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 1.3rem;
+}
+
+.detalle-ideal ul {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detalle-ideal li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #66756B;
+    font-size: 0.9rem;
+}
+
+.detalle-ideal li span {
+    color: #1F7A4D;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .detalle-caracteristicas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .detalle-caracteristicas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .detalle-descripcion {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .detalle-informacion h2,
+    .detalle-descripcion h2 {
+        font-size: 1.5rem;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .detalle-caracteristicas {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================
+   GALERÍA FOTOGRÁFICA
+========================================= */
+
+.detalle-galeria-seccion {
+    margin-top: 50px;
+}
+
+.detalle-galeria-encabezado {
+    margin-bottom: 22px;
+}
+
+.detalle-galeria-etiqueta {
+    color: #B18A38;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.detalle-galeria-encabezado h2 {
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 1.8rem;
+}
+
+.detalle-galeria-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 15px;
+    height: 390px;
+}
+
+.detalle-galeria-principal {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.detalle-galeria-principal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.detalle-galeria-principal img:hover {
+    transform: scale(1.03);
+}
+
+.detalle-galeria-miniaturas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.detalle-galeria-miniatura {
+    overflow: hidden;
+    border-radius: 10px;
+    background: #F3F5F0;
+}
+
+.detalle-galeria-miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+
+    .detalle-galeria-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .detalle-galeria-principal {
+        height: 280px;
+    }
+
+    .detalle-galeria-miniaturas {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+    }
+
+    .detalle-galeria-miniatura {
+        height: 130px;
+    }
+
+}
+
+
+/* =========================================
+   DISTRIBUCIÓN PRINCIPAL
+========================================= */
+
+.detalle-contenido-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.85fr);
+    gap: 30px;
+    align-items: start;
+}
+
+.detalle-contenido-principal {
+    min-width: 0;
+}
+
+.detalle-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+
+/* =========================================
+   TARJETAS LATERALES
+========================================= */
+
+.detalle-sidebar-card {
+    padding: 25px;
+    background: #FFFFFF;
+    border: 1px solid #E8E5DC;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(23, 61, 50, 0.05);
+}
+
+.detalle-sidebar-card h2 {
+    color: #173D32;
+    font-family: var(--title-font);
+    font-size: 1.45rem;
+    margin-bottom: 12px;
+}
+
+.detalle-sidebar-ubicacion {
+    color: #66756B;
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+}
+
+.detalle-mapa {
+    overflow: hidden;
+    border-radius: 10px;
+    background: #F3F5F0;
+}
+
+.detalle-mapa iframe {
+    display: block;
+    width: 100%;
+    height: 220px;
+}
+
+.detalle-mapa-enlace {
+    display: inline-block;
+    margin-top: 15px;
+    color: #1F4D3B;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.detalle-mapa-enlace:hover {
+    color: #C8A14A;
+}
+
+
+/* =========================================
+   TARJETA DE CONTACTO
+========================================= */
+
+.detalle-contacto-card {
+    background: #F7F4EA;
+    border-color: #EEE9DB;
+}
+
+.detalle-contacto-card p {
+    color: #66756B;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.detalle-contacto-pendiente {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px;
+    background: #FFFFFF;
+    border-radius: 9px;
+}
+
+.detalle-contacto-pendiente span {
+    color: #7A827C;
+    font-size: 0.8rem;
+}
+
+.detalle-contacto-pendiente strong {
+    color: #173D32;
+    font-size: 0.9rem;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .detalle-contenido-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .detalle-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-sidebar-card {
+        padding: 20px;
+    }
+
+}
+
+
+/* =========================================
+   AJUSTE DE ESTRUCTURA - DISEÑO APROBADO
+========================================= */
+
+/* CONTENEDOR GENERAL */
+
+.pagina-detalle .detalle-terreno {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 80px 0 50px;
+}
+
+/* HERO A TODO EL ANCHO */
+
+.detalle-hero {
+    width: 100%;
+    min-height: 360px;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+/* TARJETA FLOTANTE A LA DERECHA */
+
+.detalle-hero-tarjeta {
+    position: absolute;
+    top: 50%;
+    right: 5.5%;
+    transform: translateY(-50%);
+    width: min(330px, 35%);
+    margin: 0;
+    padding: 24px;
+}
+
+/* MIGAS DE PAN */
+
+.detalle-breadcrumb {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 35px;
+}
+
+/* CONTENIDO DE DOS COLUMNAS */
+
+.detalle-contenido-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 35px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .pagina-detalle .detalle-terreno {
+        padding-top: 80px;
+    }
+
+    .detalle-hero {
+        min-height: auto;
+        padding: 250px 15px 20px;
+    }
+
+    .detalle-hero-imagen,
+    .detalle-hero-overlay {
+        height: 270px;
+    }
+
+    .detalle-hero-tarjeta {
+        position: relative;
+        top: auto;
+        right: auto;
+        transform: none;
+        width: 100%;
+        padding: 22px;
+    }
+
+    .detalle-breadcrumb {
+        padding: 0 18px;
+    }
+
+    .detalle-contenido-layout {
+        padding: 0 18px;
+    }
+
+}
+
+
+
+
+/* =========================================
+   HERO - AJUSTE DE PROPORCIONES
+========================================= */
+
+@media (min-width: 769px) {
+
+    .detalle-hero {
+        min-height: 370px;
+    }
+
+    .detalle-hero-tarjeta {
+        position: absolute;
+        top: 50%;
+        right: 5.3%;
+        transform: translateY(-50%);
+        width: min(350px, 34%);
+        margin: 0;
+        padding: 22px;
+    }
+
+    .detalle-hero-etiqueta {
+        padding: 6px 12px;
+        font-size: 0.72rem;
+    }
+
+    .detalle-hero-tarjeta h1 {
+        font-size: 1.5rem;
+        line-height: 1.2;
+        margin: 12px 0 8px;
+    }
+
+    .detalle-hero-ubicacion {
+        font-size: 0.88rem;
+        margin-bottom: 12px;
+    }
+
+    .detalle-hero-precio {
+        font-size: 1.6rem;
+        margin: 10px 0;
+    }
+
+    .detalle-hero-datos {
+        padding: 10px 0;
+        gap: 8px;
+    }
+
+    .detalle-hero-boton {
+        margin-top: 12px;
+        padding: 11px 14px;
+    }
+
+}
+
+.detalle-galeria-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: #F5F1E5;
+    color: #8A948C;
+    border: 1px dashed #C8A14A;
+    border-radius: 10px;
+}
+
+.detalle-galeria-placeholder span {
+    font-size: 1.8rem;
+    color: #B18A38;
+}
+
+.detalle-galeria-placeholder small {
+    font-size: 0.75rem;
+}
+
+/* =========================================
+   MINIATURAS DEL CARRUSEL
+========================================= */
+
+.detalle-galeria-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 15px;
+    min-height: 390px;
+}
+
+.detalle-galeria-miniaturas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    min-height: 390px;
+}
+
+.detalle-galeria-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 100px;
+    background: #F5F1E5;
+    border: 1px dashed #C8A14A;
+    border-radius: 10px;
+    color: #7A827C;
+}
+
+.detalle-galeria-placeholder span {
+    font-size: 2rem;
+    color: #B18A38;
+}
+
+.detalle-galeria-placeholder small {
+    font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .detalle-galeria-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-galeria-miniaturas {
+        min-height: 260px;
+    }
+}
+
+
+/* =========================================
+   CONTROLES DEL CARRUSEL
+========================================= */
+
+/* BOTONES DE NAVEGACIÓN */
+
+.carrusel-flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(23, 61, 50, 0.85);
+    color: #FFFFFF;
+
+    font-size: 1.8rem;
+    cursor: pointer;
+
+    transition: background 0.3s, transform 0.3s;
+}
+
+.carrusel-flecha:hover {
+    background: #C8A14A;
+}
+
+.carrusel-anterior {
+    left: 18px;
+}
+
+.carrusel-siguiente {
+    right: 18px;
+}
+
+/* INDICADORES DEL HERO */
+
+.detalle-hero .carrusel-indicadores {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+
+    display: flex;
+    gap: 9px;
+}
+
+.carrusel-indicador {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+
+    border: 1px solid #FFFFFF;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+}
+
+.carrusel-indicador.activo {
+    background: #C8A14A;
+    border-color: #C8A14A;
+}
+
+/* CONTROLES DE LA GALERÍA */
+
+.detalle-galeria-principal {
+    position: relative;
+}
+
+.galeria-contador {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+
+    padding: 6px 12px;
+    border-radius: 20px;
+
+    background: rgba(23, 61, 50, 0.85);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+}
+
+/* MINIATURAS */
+
+.detalle-galeria-miniatura {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100px;
+
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #F5F1E5;
+}
+
+.detalle-galeria-miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detalle-galeria-miniatura:hover {
+    border-color: #C8A14A;
+}

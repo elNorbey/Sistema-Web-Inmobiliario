@@ -96,3 +96,28 @@ nav a:hover {
 .menu-toggle {
     display: none;
 }
+
+/* =========================================
+   NAVBAR - DETALLE DE TERRENOS
+========================================= */
+
+.pagina-detalle nav {
+
+    background: #173D32;
+
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+
+}
+
+.pagina-detalle nav .logo,
+.pagina-detalle nav a {
+
+    color: #FFFFFF;
+
+}
+
+.pagina-detalle nav a:hover {
+
+    color: #C8A14A;
+
+}

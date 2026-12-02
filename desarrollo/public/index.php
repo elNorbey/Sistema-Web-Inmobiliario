@@ -22,6 +22,9 @@ Version:
 */
 
 declare(strict_types = 1);
+
+$pagina = $_GET['pagina'] ?? 'inicio';
+
 ?>
 
 <!DOCTYPE html>
@@ -34,19 +37,21 @@ declare(strict_types = 1);
     
 ?>
 
-<body>
+<body class="<?= $pagina === 'detalle-terreno' ? 'pagina-detalle' : '' ?>">
 
     <?php require_once "includes/navbar.php"; ?>
 
     <?php
 
-        $pagina = $_GET['pagina'] ?? 'inicio';
-
         if($pagina === 'terrenos'){
 
             require_once "pages/terrenos.php";
 
-        } else {
+        }elseif($pagina == 'detalle-terreno'){
+
+            require_once "pages/detalle-terreno.php";
+
+        } else{
 
             require_once "pages/inicio.php";
 

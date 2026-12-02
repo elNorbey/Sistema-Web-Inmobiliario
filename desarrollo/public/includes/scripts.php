@@ -14,3 +14,9 @@
         }
     });
 </script>
+
+<?php if (($_GET['pagina'] ?? 'inicio') === 'detalle-terreno'): ?>
+
+    <script src="assets/js/detalle-terreno.js"></script>
+
+<?php endif; ?>
