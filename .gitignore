@@ -1,2 +1,6 @@
 # Proteger las credenciales de la base de datos
 /desarrollo/config/conexion.php
+
+# Fotografías cargadas desde el panel administrativo
+/desarrollo/public/uploads/terrenos/*
+!/desarrollo/public/uploads/terrenos/.htaccess

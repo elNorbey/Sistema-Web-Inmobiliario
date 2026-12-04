@@ -1,0 +1,7 @@
+# Evitar que se liste el contenido de la carpeta
+Options -Indexes
+
+# Bloquear el acceso directo a archivos ejecutables
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>

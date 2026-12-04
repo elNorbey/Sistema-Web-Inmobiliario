@@ -25,6 +25,8 @@ $sqlTerreno = "
         CONCAT(m.nombre, ', ', d.nombre) AS ubicacion,
         t.precio,
         t.area_m2 AS area,
+        t.latitud,
+        t.longitud,
         t.tipo_uso,
         t.acceso,
         t.servicios,
@@ -57,6 +59,18 @@ if (!$terreno) {
     http_response_code(404);
     exit('Terreno no encontrado');
 }
+
+    // ==========================================
+    // PREPARAR UBICACIÓN DEL MAPA
+    // ==========================================
+
+    $tieneCoordenadas =
+        $terreno['latitud'] !== null &&
+        $terreno['longitud'] !== null;
+
+    $ubicacionMapa = $tieneCoordenadas
+        ? $terreno['latitud'] . ',' . $terreno['longitud']
+        : $terreno['ubicacion'];
 
 // Valores provisionales para características pendientes
 $camposPendientes = [
@@ -448,7 +462,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
     <div class="detalle-mapa">
 
         <iframe
-            src="https://www.google.com/maps?q=<?= rawurlencode($terreno['ubicacion']) ?>&output=embed"
+            src="https://www.google.com/maps?q=<?= rawurlencode($ubicacionMapa) ?>&output=embed"
             width="100%"
             height="220"
             style="border:0;"
@@ -459,7 +473,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
     </div>
 
     <a
-        href="https://www.google.com/maps/search/?api=1&query=<?= rawurlencode($terreno['ubicacion']) ?>"
+        href="https://www.google.com/maps/search/?api=1&query=<?= rawurlencode($ubicacionMapa) ?>"
         target="_blank"
         rel="noopener noreferrer"
         class="detalle-mapa-enlace">

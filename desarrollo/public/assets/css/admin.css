@@ -617,3 +617,750 @@ body {
     border-color: #C8A14A;
     color: #FFFFFF;
 }
+
+
+/* =========================================
+   GESTIÓN DE TERRENOS - LISTADO
+========================================= */
+
+.admin-listado-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.admin-listado-encabezado h2 {
+    color: #173D2B;
+    font-family: Georgia, serif;
+    font-size: 1.45rem;
+    margin-bottom: 8px;
+}
+
+.admin-listado-encabezado p {
+    color: #718078;
+    font-size: .88rem;
+}
+
+.admin-total-terrenos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 125px;
+    padding: 17px 22px;
+    background: white;
+    border: 1px solid #E8ECE7;
+    border-radius: 12px;
+}
+
+.admin-total-terrenos strong {
+    color: #1F4D3B;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+}
+
+.admin-total-terrenos span {
+    color: #718078;
+    font-size: .75rem;
+    text-align: center;
+}
+
+/* CONTENEDOR DE LA TABLA */
+
+.admin-tabla-contenedor {
+    background: white;
+    border: 1px solid #E8ECE7;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(23, 61, 43, .04);
+}
+
+.admin-tabla-encabezado {
+    padding: 25px 25px 20px;
+    border-bottom: 1px solid #E8ECE7;
+}
+
+.admin-tabla-encabezado h3 {
+    color: #173D2B;
+    font-family: Georgia, serif;
+    font-size: 1.2rem;
+    margin-bottom: 7px;
+}
+
+.admin-tabla-encabezado p {
+    color: #718078;
+    font-size: .82rem;
+}
+
+/* TABLA */
+
+.admin-tabla-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-tabla-terrenos {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-tabla-terrenos th {
+    padding: 17px 15px;
+    background: #F6F8F5;
+    color: #52665B;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-tabla-terrenos td {
+    padding: 18px 15px;
+    border-bottom: 1px solid #EDF0EB;
+    color: #526157;
+    font-size: .82rem;
+    vertical-align: middle;
+}
+
+.admin-tabla-terrenos tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-tabla-terrenos tbody tr:hover {
+    background: #FAFBF9;
+}
+
+/* INFORMACIÓN DE LA PROPIEDAD */
+
+.admin-propiedad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+}
+
+.admin-propiedad img,
+.admin-imagen-vacia {
+    width: 65px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 7px;
+}
+
+.admin-propiedad img {
+    object-fit: cover;
+}
+
+.admin-imagen-vacia {
+    display: grid;
+    place-items: center;
+    background: #F0F3EF;
+    color: #A3AEA5;
+    font-size: 1.4rem;
+}
+
+.admin-propiedad strong,
+.admin-propiedad small {
+    display: block;
+}
+
+.admin-propiedad strong {
+    color: #173D2B;
+    font-size: .85rem;
+    margin-bottom: 5px;
+}
+
+.admin-propiedad small {
+    color: #929D95;
+    font-size: .72rem;
+}
+
+/* ETIQUETAS DE ESTADO */
+
+.admin-etiqueta-estado {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.estado-disponible,
+.estado-publicado {
+    background: #E5F3E9;
+    color: #287744;
+}
+
+.estado-reservado {
+    background: #FFF3D9;
+    color: #9C7021;
+}
+
+.estado-vendido {
+    background: #FCE8E8;
+    color: #A53C3C;
+}
+
+.estado-borrador,
+.estado-normal {
+    background: #EEF0EE;
+    color: #66736A;
+}
+
+.estado-destacado {
+    background: #F8F0DC;
+    color: #98722B;
+}
+
+/* TABLA VACÍA */
+
+.admin-tabla-vacia {
+    padding: 60px 20px !important;
+    text-align: center;
+}
+
+.admin-tabla-vacia span {
+    display: block;
+    color: #C8A14A;
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.admin-tabla-vacia strong {
+    display: block;
+    color: #173D2B;
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    margin-bottom: 9px;
+}
+
+.admin-tabla-vacia p {
+    color: #87928B;
+    font-size: .85rem;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .admin-listado-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-total-terrenos {
+        align-items: flex-start;
+    }
+
+    .admin-tabla-encabezado {
+        padding: 20px;
+    }
+
+}
+
+
+/* =========================================
+   FORMULARIO DE REGISTRO DE TERRENOS
+========================================= */
+
+.admin-formulario-pagina {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-formulario-contenedor {
+    background: #FFFFFF;
+    border: 1px solid #E8ECE7;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(23, 61, 43, .04);
+}
+
+.admin-formulario-encabezado {
+    padding: 28px 30px;
+    border-bottom: 1px solid #E8ECE7;
+}
+
+.admin-formulario-encabezado h2 {
+    font-family: Georgia, serif;
+    color: #173D2B;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.admin-formulario-encabezado p {
+    color: #718078;
+    font-size: .88rem;
+}
+
+/* SECCIONES */
+
+.admin-form-seccion {
+    padding: 30px;
+    border-bottom: 1px solid #E8ECE7;
+}
+
+.admin-form-seccion h3 {
+    color: #1F4D3B;
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    margin-bottom: 24px;
+}
+
+/* DISTRIBUCIÓN */
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px;
+}
+
+.admin-form-completo {
+    grid-column: 1 / -1;
+}
+
+.admin-form-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.admin-form-grupo label {
+    color: #173D2B;
+    font-size: .87rem;
+    font-weight: 600;
+}
+
+.admin-form-grupo input,
+.admin-form-grupo select,
+.admin-form-grupo textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #DDE4DC;
+    border-radius: 8px;
+    outline: none;
+    background: #FFFFFF;
+    color: #34423A;
+    font-family: inherit;
+    font-size: .88rem;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.admin-form-grupo input,
+.admin-form-grupo select {
+    min-height: 48px;
+}
+
+.admin-form-grupo textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.6;
+}
+
+.admin-form-grupo input:focus,
+.admin-form-grupo select:focus,
+.admin-form-grupo textarea:focus {
+    border-color: #1F4D3B;
+    box-shadow: 0 0 0 3px rgba(31, 77, 59, .09);
+}
+
+.admin-form-grupo small {
+    color: #87928B;
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+/* OPCIONES DE PUBLICACIÓN */
+
+.admin-checkbox-opcion {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #E8ECE7;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.admin-checkbox-opcion:hover {
+    background: #F7F9F6;
+    border-color: #C8A14A;
+}
+
+.admin-checkbox-opcion input {
+    width: 18px;
+    height: 18px;
+    min-height: auto;
+    accent-color: #1F4D3B;
+    cursor: pointer;
+}
+
+.admin-checkbox-opcion span {
+    color: #526157;
+    font-size: .84rem;
+    font-weight: 500;
+}
+
+/* BOTONES */
+
+.admin-formulario-acciones {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    padding: 25px 30px;
+    background: #FAFBF9;
+}
+
+.admin-btn-principal,
+.admin-btn-secundario {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 25px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: .87rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.admin-btn-principal {
+    border: none;
+    background: #1F4D3B;
+    color: #FFFFFF;
+}
+
+.admin-btn-principal:hover {
+    background: #173D2B;
+    transform: translateY(-2px);
+}
+
+.admin-btn-secundario {
+    border: 1px solid #DDE4DC;
+    background: #FFFFFF;
+    color: #526157;
+}
+
+.admin-btn-secundario:hover {
+    background: #F0F3EF;
+}
+
+/* MENSAJES */
+
+.admin-mensaje-exito {
+    margin: 24px 30px 0;
+    padding: 15px 18px;
+    border-left: 4px solid #378653;
+    border-radius: 6px;
+    background: #EAF5ED;
+    color: #286C40;
+    font-size: .88rem;
+}
+
+.admin-formulario-error {
+    margin: 24px 30px 0;
+    padding: 15px 18px;
+    border-left: 4px solid #C94C4C;
+    border-radius: 6px;
+    background: #FCE8E6;
+    color: #A52A2A;
+    font-size: .85rem;
+}
+
+.admin-formulario-error p + p {
+    margin-top: 7px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .admin-formulario-encabezado,
+    .admin-form-seccion {
+        padding: 23px 20px;
+    }
+
+    .admin-form-grid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+    .admin-form-completo {
+        grid-column: auto;
+    }
+
+    .admin-formulario-acciones {
+        padding: 20px;
+        flex-wrap: wrap;
+    }
+
+    .admin-btn-principal,
+    .admin-btn-secundario {
+        flex: 1;
+    }
+
+}
+
+/* =========================================
+   MAPA INTERACTIVO - REGISTRO DE TERRENOS
+========================================= */
+
+.admin-mapa-instruccion {
+    color: #718078;
+    font-size: .82rem;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+#mapa-terreno {
+    width: 100%;
+    height: 380px;
+    border: 1px solid #DDE4DC;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #EEF1EC;
+    z-index: 1;
+}
+
+.admin-mapa-estado {
+    margin-top: 12px;
+    color: #718078;
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    #mapa-terreno {
+        height: 300px;
+    }
+}
+
+
+/* =========================================
+   GESTIÓN DE FOTOGRAFÍAS
+========================================= */
+
+.admin-galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.admin-foto-card {
+    background: #FFFFFF;
+    border: 1px solid #E8ECE7;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(23, 61, 43, .05);
+}
+
+.admin-foto-imagen {
+    position: relative;
+    width: 100%;
+    height: 210px;
+    background: #F0F3EF;
+}
+
+.admin-foto-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-foto-portada {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #C8A14A;
+    color: #173D2B;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.admin-foto-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 15px;
+}
+
+.admin-foto-acciones form {
+    width: 100%;
+}
+
+.admin-foto-btn {
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 12px;
+    border: 1px solid #1F4D3B;
+    border-radius: 7px;
+    background: #1F4D3B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.admin-foto-btn:hover {
+    background: #173D2B;
+}
+
+.admin-foto-btn-eliminar {
+    background: #FFFFFF;
+    border-color: #E5BABA;
+    color: #A53C3C;
+}
+
+.admin-foto-btn-eliminar:hover {
+    background: #FCE8E8;
+    border-color: #C94C4C;
+    color: #A52A2A;
+}
+
+.admin-galeria-vacia {
+    padding: 55px 20px;
+    margin-top: 22px;
+    border: 1px dashed #C8D1C9;
+    border-radius: 12px;
+    background: #FAFBF9;
+    text-align: center;
+}
+
+.admin-galeria-vacia span {
+    display: block;
+    margin-bottom: 15px;
+    color: #C8A14A;
+    font-size: 2.6rem;
+}
+
+.admin-galeria-vacia strong {
+    display: block;
+    margin-bottom: 9px;
+    color: #173D2B;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+}
+
+.admin-galeria-vacia p {
+    color: #87928B;
+    font-size: .84rem;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+    .admin-galeria-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .admin-galeria-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-foto-imagen {
+        height: 230px;
+    }
+
+}
+
+/* BOTÓN PARA ADMINISTRAR FOTOGRAFÍAS */
+.admin-btn-fotografias {
+    display: inline-block;
+    padding: 9px 13px;
+    background: #173D2B;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.admin-btn-fotografias:hover {
+    background: #24583E;
+}
+
+/* ACCIONES DEL INVENTARIO */
+.admin-acciones-terreno {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 145px;
+}
+
+.admin-btn-editar {
+    display: inline-block;
+    padding: 9px 13px;
+    background: #C8A14A;
+    color: #173D2B;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.admin-btn-editar:hover {
+    background: #D9B968;
+}
+
+/* BOTÓN REGISTRAR NUEVO TERRENO */
+.admin-btn-nuevo-terreno {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #173D2B;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.admin-btn-nuevo-terreno:hover {
+    background: #24583E;
+}
+
+/* ENLACES DE ACCESOS RÁPIDOS */
+.admin-acceso-card a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #1F4D3B;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.admin-acceso-card a:hover {
+    color: #C8A14A;
+}
+
+.admin-acceso-card a:focus-visible {
+    outline: 2px solid #C8A14A;
+    outline-offset: 4px;
+    border-radius: 3px;
+}

@@ -70,23 +70,10 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                 <p class="admin-menu-titulo">GESTIÓN</p>
 
-                <div class="admin-menu-item pendiente">
+                <a href="terrenos/index.php" class="admin-menu-item">
                     <span>⌂</span>
                     Terrenos
-                    <small>Próximamente</small>
-                </div>
-
-                <div class="admin-menu-item pendiente">
-                    <span>▧</span>
-                    Fotografías
-                    <small>Próximamente</small>
-                </div>
-
-                <div class="admin-menu-item pendiente">
-                    <span>★</span>
-                    Destacados
-                    <small>Próximamente</small>
-                </div>
+                </a>
 
                 <p class="admin-menu-titulo">SISTEMA</p>
 
@@ -265,64 +252,67 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
             </section>
 
-
             <!-- ACCESOS RÁPIDOS -->
-            <section class="admin-accesos">
+<section class="admin-accesos">
 
-                <div class="admin-seccion-encabezado">
-                    <h2>Gestión del sistema</h2>
-                    <p>Próximas herramientas administrativas.</p>
-                </div>
+    <div class="admin-seccion-encabezado">
+        <h2>Accesos rápidos</h2>
+        <p>Administra las propiedades de CJINVERSIONES.</p>
+    </div>
 
-                <div class="admin-accesos-grid">
+    <div class="admin-accesos-grid">
 
-                    <article class="admin-acceso-card">
+        <article class="admin-acceso-card">
 
-                        <span>⌂</span>
+            <span>⌂</span>
 
-                        <h3>Gestión de terrenos</h3>
+            <h3>Gestión de terrenos</h3>
 
-                        <p>
-                            Registra, modifica y administra las propiedades.
-                        </p>
+            <p>
+                Consulta, modifica y administra las propiedades registradas.
+            </p>
 
-                        <small>En desarrollo</small>
+            <a href="terrenos/index.php">
+                Abrir inventario →
+            </a>
 
-                    </article>
+        </article>
 
+        <article class="admin-acceso-card">
 
-                    <article class="admin-acceso-card">
+            <span>＋</span>
 
-                        <span>▧</span>
+            <h3>Registrar terreno</h3>
 
-                        <h3>Galerías fotográficas</h3>
+            <p>
+                Registra una nueva propiedad y administra sus fotografías.
+            </p>
 
-                        <p>
-                            Administra las imágenes y portadas de cada terreno.
-                        </p>
+            <a href="terrenos/crear.php">
+                Nuevo registro →
+            </a>
 
-                        <small>En desarrollo</small>
+        </article>
 
-                    </article>
+        <article class="admin-acceso-card">
 
+            <span>★</span>
 
-                    <article class="admin-acceso-card">
+            <h3>Terrenos destacados</h3>
 
-                        <span>★</span>
+            <p>
+                Selecciona las propiedades que aparecerán en la página de inicio.
+            </p>
 
-                        <h3>Terrenos destacados</h3>
+            <a href="terrenos/index.php">
+                Administrar destacados →
+            </a>
 
-                        <p>
-                            Selecciona las propiedades que aparecerán en Inicio.
-                        </p>
+        </article>
 
-                        <small>En desarrollo</small>
+    </div>
 
-                    </article>
-
-                </div>
-
-            </section>
+</section>
 
 
             <footer class="admin-footer">
