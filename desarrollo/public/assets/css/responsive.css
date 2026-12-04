@@ -231,3 +231,211 @@
     }
 
 }
+
+
+/* ==============================================
+   CATALOGO DE TERRENOS - TELEFONOS
+   CJINVERSIONES
+============================================== */
+
+@media (max-width: 768px) {
+
+    /* SECCION DEL CATALOGO */
+
+    .catalogo-terrenos {
+        padding: 55px 18px 80px;
+    }
+
+    /* ENCABEZADO */
+
+    .catalogo-encabezado {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    .catalogo-etiqueta {
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+    }
+
+    .catalogo-encabezado h2 {
+        font-size: 2rem;
+        line-height: 1.2;
+    }
+
+    .catalogo-resultados {
+        font-size: 0.9rem;
+    }
+
+    /* GRID: UNA TARJETA POR FILA */
+
+    .catalogo-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 25px;
+        width: 100%;
+    }
+
+    /* TARJETA */
+
+    .catalogo-card {
+        width: 100%;
+        min-width: 0;
+        border-radius: 15px;
+    }
+
+    .catalogo-card:hover {
+        transform: none;
+    }
+
+    /* FOTOGRAFIA */
+
+    .catalogo-imagen {
+        width: 100%;
+    }
+
+    .catalogo-imagen img {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+    }
+
+    .catalogo-estado {
+        top: 14px;
+        right: 14px;
+        padding: 7px 13px;
+        font-size: 0.75rem;
+    }
+
+    /* INFORMACION */
+
+    .catalogo-info {
+        padding: 20px;
+    }
+
+    .catalogo-ubicacion {
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .catalogo-info h3 {
+        font-size: 1.5rem;
+        line-height: 1.25;
+        margin-bottom: 16px;
+    }
+
+    /* PRECIO Y AREA */
+
+    .catalogo-datos {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 0;
+        margin-bottom: 15px;
+    }
+
+    .catalogo-datos span {
+        font-size: 0.9rem;
+    }
+
+    /* ENLACE DE DETALLES */
+
+    .catalogo-info a {
+        display: inline-block;
+        padding: 5px 0;
+        font-size: 0.95rem;
+    }
+
+}
+
+
+/* ==============================================
+   CATALOGO - TELEFONOS PEQUEÑOS
+============================================== */
+
+@media (max-width: 380px) {
+
+    .catalogo-terrenos {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .catalogo-info {
+        padding: 17px;
+    }
+
+    .catalogo-info h3 {
+        font-size: 1.35rem;
+    }
+
+    .catalogo-imagen img {
+        height: 200px;
+    }
+
+}
+
+
+/* ==============================================
+   FILTROS DEL CATALOGO - TELEFONOS
+============================================== */
+
+@media (max-width: 768px) {
+
+    /* CONTENEDOR DE FILTROS */
+
+    .terrenos-filtros {
+        margin-top: -35px;
+        padding: 0 18px 55px;
+    }
+
+    .terrenos-filtros .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+    }
+
+    /* DISTRIBUCION VERTICAL */
+
+    .filtros-contenido {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+
+        width: 100%;
+        box-sizing: border-box;
+
+        padding: 25px 20px;
+        border-radius: 15px;
+    }
+
+    /* GRUPOS DE FILTROS */
+
+    .filtro-grupo {
+        width: 100%;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .filtro-grupo label {
+        font-size: 0.9rem;
+    }
+
+    .filtro-grupo select {
+        width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 12px 14px;
+    }
+
+    /* BOTON LIMPIAR */
+
+    .filtros-btn {
+        width: 100%;
+        min-height: 48px;
+        padding: 13px 18px;
+        white-space: normal;
+    }
+
+}
