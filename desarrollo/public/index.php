@@ -69,159 +69,220 @@ $contactoEmpresa = require __DIR__ . '/includes/configuracion-contacto.php';
 
         <script>
 
-            const track = document.querySelector('.terreno-track');
+           /* ==================================
+   CARRUSEL DINÁMICO DE DESTACADOS
+================================== */
 
-            const btnAnterior = document.querySelector('.anterior');
+const carrusel = document.querySelector('.terrenos-carousel');
+const track = carrusel?.querySelector('.terreno-track');
 
-            const btnSiguiente = document.querySelector('.siguiente');
+const btnAnterior = carrusel?.querySelector('.anterior');
+const btnSiguiente = carrusel?.querySelector('.siguiente');
 
-            const tarjetasOriginales =
-                Array.from(document.querySelectorAll('.terreno-card'));
+const controles = carrusel?.querySelector('.carousel-controles');
 
-            const espacio = 35;
+const tarjetas = track
+    ? Array.from(track.querySelectorAll('.terreno-card'))
+    : [];
 
-            const visibles = 3;
+if (!track || tarjetas.length === 0 || !btnAnterior || !btnSiguiente) {
 
-            const movimiento =
-                tarjetasOriginales[0].offsetWidth + espacio;
+    if (controles) {
+        controles.style.display = 'none';
+    }
 
+} else {
 
-        /* ==================================
-        CLONAR TARJETAS
-        ================================== */
+    let posiciones = [0];
+    let indiceActual = 0;
+    let bloqueado = false;
+    let intervalo = null;
 
-            const primeras = tarjetasOriginales.slice(0, visibles);
+    // Calcular posiciones según las dimensiones reales
+    function calcularPosiciones() {
 
-            const ultimas = tarjetasOriginales.slice(-visibles);
+        const estilos = window.getComputedStyle(track);
 
+        const gap = parseFloat(estilos.columnGap) || 0;
 
-            primeras.forEach(tarjeta => {
+        const primera = tarjetas[0].getBoundingClientRect();
+        const segunda = tarjetas[1]?.getBoundingClientRect();
 
-                track.appendChild(tarjeta.cloneNode(true));
+        const paso = segunda
+            ? segunda.left - primera.left
+            : primera.width + gap;
 
-            });
+        const desplazamientoMaximo = Math.max(
+            0,
+            track.scrollWidth - carrusel.clientWidth
+        );
 
+        posiciones = [0];
 
-            ultimas.reverse().forEach(tarjeta => {
+        if (desplazamientoMaximo > 1 && paso > 0) {
 
-                track.prepend(tarjeta.cloneNode(true));
+            let posicion = paso;
 
-            });
+            while (posicion < desplazamientoMaximo - 1) {
 
+                posiciones.push(posicion);
 
-        /* ==================================
-        POSICIÓN INICIAL
-        ================================== */
-
-            let indice = visibles;
-
-            let bloqueado = false;
-
-            let intervalo;
-
-
-            track.style.transition = 'none';
-
-            track.style.transform =
-                `translateX(-${indice * movimiento}px)`;
-
-
-        /* ==================================
-       BOTÓN SIGUIENTE
-        ================================== */
-
-            btnSiguiente.addEventListener('click', () => {
-
-                if(bloqueado) return;
-
-                bloqueado = true;
-
-                indice++;
-
-                track.style.transition = 'transform .5s ease';
-
-                track.style.transform =
-                    `translateX(-${indice * movimiento}px)`;
-
-            });
-
-
-        /* ==================================
-       BOTÓN ANTERIOR
-        ================================== */
-
-            btnAnterior.addEventListener('click', () => {
-
-                if(bloqueado) return;
-
-                bloqueado = true;
-
-                indice--;
-
-                track.style.transition = 'transform .5s ease';
-
-                track.style.transform =
-                    `translateX(-${indice * movimiento}px)`;
-
-            });
-
-
-        /* ==================================
-       REINICIO INVISIBLE
-        ================================== */
-
-            track.addEventListener('transitionend', () => {
-
-                if(indice >= tarjetasOriginales.length + visibles){
-
-                    track.style.transition = 'none';
-
-                    indice = visibles;
-
-                    track.style.transform =
-                        `translateX(-${indice * movimiento}px)`;
-
-                }
-
-
-                if(indice < visibles){
-
-                    track.style.transition = 'none';
-
-                    indice = tarjetasOriginales.length + visibles - 1;
-
-                    track.style.transform =
-                        `translateX(-${indice * movimiento}px)`;
-
-                }
-
-
-                bloqueado = false;
-
-            });
-
-            function iniciarCarruselAutomatico(){
-
-                intervalo = setInterval(() => {
-                    btnSiguiente.click();
-                }, 4000);
+                posicion += paso;
 
             }
 
-            iniciarCarruselAutomatico();
+            if (
+                desplazamientoMaximo -
+                posiciones[posiciones.length - 1] > 1
+            ) {
 
-            track.addEventListener('mouseenter', () => {
+                posiciones.push(desplazamientoMaximo);
 
-                clearInterval(intervalo);
+            }
 
-            });
+        }
 
-            track.addEventListener('mouseleave', () => {
+        indiceActual = Math.min(
+            indiceActual,
+            posiciones.length - 1
+        );
 
-                iniciarCarruselAutomatico();
-            
-            });
+        controles.style.display =
+            posiciones.length > 1 ? 'flex' : 'none';
 
+        aplicarPosicion(false);
+
+    }
+
+
+    // Aplicar desplazamiento
+    function aplicarPosicion(animar = true) {
+
+        track.style.transition = animar
+            ? 'transform .5s ease'
+            : 'none';
+
+        track.style.transform =
+            `translate3d(-${posiciones[indiceActual]}px, 0, 0)`;
+
+    }
+
+
+    // Siguiente posición
+    function siguiente() {
+
+        if (bloqueado || posiciones.length <= 1) return;
+
+        bloqueado = true;
+
+        indiceActual++;
+
+        if (indiceActual >= posiciones.length) {
+            indiceActual = 0;
+        }
+
+        aplicarPosicion();
+
+    }
+
+
+    // Posición anterior
+    function anterior() {
+
+        if (bloqueado || posiciones.length <= 1) return;
+
+        bloqueado = true;
+
+        indiceActual--;
+
+        if (indiceActual < 0) {
+            indiceActual = posiciones.length - 1;
+        }
+
+        aplicarPosicion();
+
+    }
+
+
+    // Liberar el movimiento cuando termina la transición
+    track.addEventListener('transitionend', evento => {
+
+        if (
+            evento.target === track &&
+            evento.propertyName === 'transform'
+        ) {
+
+            bloqueado = false;
+
+        }
+
+    });
+
+
+    // Conectar botones
+    btnSiguiente.addEventListener('click', siguiente);
+
+    btnAnterior.addEventListener('click', anterior);
+
+
+    // Reproducción automática
+    function iniciarCarruselAutomatico() {
+
+        clearInterval(intervalo);
+
+        if (posiciones.length > 1) {
+
+            intervalo = setInterval(siguiente, 4000);
+
+        }
+
+    }
+
+
+    function detenerCarruselAutomatico() {
+
+        clearInterval(intervalo);
+
+    }
+
+
+    // Pausar mientras el usuario observa el carrusel
+    carrusel.addEventListener(
+        'mouseenter',
+        detenerCarruselAutomatico
+    );
+
+    carrusel.addEventListener(
+        'mouseleave',
+        iniciarCarruselAutomatico
+    );
+
+
+    // Recalcular cuando cambia el tamaño de pantalla
+    window.addEventListener('resize', () => {
+
+        detenerCarruselAutomatico();
+
+        bloqueado = false;
+
+        calcularPosiciones();
+
+        iniciarCarruselAutomatico();
+
+    });
+
+
+    // Inicializar
+    calcularPosiciones();
+
+    iniciarCarruselAutomatico();
+
+}
+
+
+/* ==================================
+   CAMBIO DE COLOR DEL NAVBAR
+================================== */
             const navbar = document.querySelector('.navbar');
             const hero = document.querySelector('.hero');
             const cta = document.querySelector('.cta-contacto');

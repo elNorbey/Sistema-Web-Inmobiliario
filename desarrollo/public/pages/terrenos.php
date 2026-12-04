@@ -1,3 +1,53 @@
+<?php
+
+require_once __DIR__ . '/../../config/conexion.php';
+
+// Obtener los terrenos publicados
+$sqlTerrenos = "
+    SELECT
+        t.id,
+        t.municipio_id,
+        t.titulo,
+        t.precio,
+        t.area_m2,
+        t.estado_comercial,
+        m.nombre AS municipio,
+        d.nombre AS departamento,
+
+        (
+            SELECT f.ruta_imagen
+            FROM fotos_terreno f
+            WHERE f.terreno_id = t.id
+            ORDER BY f.es_portada DESC, f.orden ASC, f.id ASC
+            LIMIT 1
+        ) AS imagen_portada
+
+    FROM terrenos t
+
+    INNER JOIN municipios m
+        ON m.id = t.municipio_id
+
+    INNER JOIN departamentos d
+        ON d.id = m.departamento_id
+
+    WHERE t.publicado = 1
+
+    ORDER BY t.fecha_creacion DESC, t.id DESC
+";
+
+$terrenos = $pdo->query($sqlTerrenos)->fetchAll();
+
+// Obtener los municipios para los filtros
+$sqlMunicipios = "
+    SELECT id, nombre
+    FROM municipios
+    ORDER BY nombre ASC
+";
+
+$municipios = $pdo->query($sqlMunicipios)->fetchAll();
+
+?>
+
 <!-- Hero de terrenos -->
 <section class="terrenos-hero">
 
@@ -38,13 +88,20 @@
             <div class="filtro-grupo">
 
                 <label for="departamento">
-                    Departamento
+                    Municipio
                 </label>
 
                 <select id="departamento">
                     <option value="">Todos</option>
-                    <option value="cuilapa">Cuilapa</option>
-                    <option value="oratorio">Oratorio</option>
+
+                    <?php foreach ($municipios as $municipio): ?>
+
+                        <option value="<?= htmlspecialchars(strtolower($municipio['nombre']), ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($municipio['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
                 </select>
 
             </div>
@@ -110,233 +167,102 @@
             </div>
 
             <p class="catalogo-resultados">
-                6 terrenos disponibles
+                <?= count($terrenos) ?>
+                <?= count($terrenos) === 1 ? 'terreno disponible' : 'terrenos disponibles' ?>
             </p>
 
         </div>
 
 
-        <div class="catalogo-grid">
+        <?php if (!empty($terrenos)): ?>
 
-            <!-- Terreno Cuilapa 1 -->
-            <article class="catalogo-card" data-departamento="cuilapa" data-precio = "350000" data-area = "1200">
+            <div class="catalogo-grid">
 
-                <div class="catalogo-imagen">
+                <?php foreach ($terrenos as $terreno): ?>
 
-                    <img src="assets/img/terrenos/Tcuilapa.jpg"
-                         alt="Terreno disponible en Cuilapa">
+                    <?php
+                        $estadoTexto = [
+                            'disponible' => 'Disponible',
+                            'reservado'  => 'Reservado',
+                            'vendido'    => 'Vendido'
+                        ][$terreno['estado_comercial']] ?? 'No disponible';
+                    ?>
 
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
+                    <article
+                        class="catalogo-card"
+                        data-departamento="<?= htmlspecialchars(strtolower($terreno['municipio']), ENT_QUOTES, 'UTF-8') ?>"
+                        data-precio="<?= htmlspecialchars((string)$terreno['precio'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-area="<?= htmlspecialchars((string)$terreno['area_m2'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
 
-                </div>
+                        <div class="catalogo-imagen">
 
-                <div class="catalogo-info">
+                            <?php if (!empty($terreno['imagen_portada'])): ?>
 
-                    <p class="catalogo-ubicacion">
-                        Cuilapa, Santa Rosa
-                    </p>
+                                <img
+                                    src="<?= htmlspecialchars($terreno['imagen_portada'], ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="Terreno en <?= htmlspecialchars($terreno['municipio'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
 
-                    <h3>Terreno en Cuilapa</h3>
+                            <?php else: ?>
 
-                    <div class="catalogo-datos">
+                                <div class="catalogo-sin-imagen">
+                                    Fotografía no disponible
+                                </div>
 
-                        <span>1,200 m²</span>
-                        <span>Q 350,000</span>
+                            <?php endif; ?>
 
-                    </div>
+                            <span class="catalogo-estado">
+                                <?= htmlspecialchars($estadoTexto, ENT_QUOTES, 'UTF-8') ?>
+                            </span>
 
-                    <a href="index.php?pagina=detalle-terreno&id=1">
+                        </div>
 
-                        Ver detalles →
+                        <div class="catalogo-info">
 
-                    </a>
+                            <p class="catalogo-ubicacion">
+                                <?= htmlspecialchars($terreno['municipio'], ENT_QUOTES, 'UTF-8') ?>,
+                                <?= htmlspecialchars($terreno['departamento'], ENT_QUOTES, 'UTF-8') ?>
+                            </p>
 
-                </div>
+                            <h3>
+                                <?= htmlspecialchars($terreno['titulo'], ENT_QUOTES, 'UTF-8') ?>
+                            </h3>
 
-            </article>
+                            <div class="catalogo-datos">
 
-            <!-- Terreno Oratorio 1 -->
-            <article class="catalogo-card" data-departamento="oratorio" data-precio = "250000" data-area = "900">
+                                <span>
+                                    <?= number_format((float)$terreno['area_m2'], 2, '.', ',') ?> m²
+                                </span>
 
-                <div class="catalogo-imagen">
+                                <span>
+                                    Q <?= number_format((float)$terreno['precio'], 2, '.', ',') ?>
+                                </span>
 
-                    <img src="assets/img/terrenos/Toratorio.jpg"
-                         alt="Terreno disponible en Oratorio">
+                            </div>
 
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
+                            <a href="index.php?pagina=detalle-terreno&id=<?= (int)$terreno['id'] ?>">
+                                Ver detalles →
+                            </a>
 
-                </div>
+                        </div>
 
-                <div class="catalogo-info">
+                    </article>
 
-                    <p class="catalogo-ubicacion">
-                        Oratorio, Santa Rosa
-                    </p>
+                <?php endforeach; ?>
 
-                    <h3>Terreno en Oratorio</h3>
+            </div>
 
-                    <div class="catalogo-datos">
+        <?php else: ?>
 
-                        <span>900 m²</span>
-                        <span>Q 250,000</span>
+            <div class="catalogo-vacio">
+                <p>
+                    Actualmente no tenemos terrenos publicados.
+                    Estamos preparando nuevas propiedades para ti.
+                </p>
+            </div>
 
-                    </div>
-
-                    <a href="index.php?pagina=detalle-terreno&id=2"> 
-                        Ver detalles →
-                    </a>
-
-                </div>
-
-            </article>
-
-            <!-- Terreno CUilapa 2 -->
-            <article class="catalogo-card" data-departamento="cuilapa" data-precio = "120000" data-area = "950">
-
-                <div class="catalogo-imagen">
-
-                    <img src="assets/img/terrenos/Tcuilapa2.jpg"
-                         alt="Terreno disponible en Cuilapa">
-
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
-
-                </div>
-
-                <div class="catalogo-info">
-
-                    <p class="catalogo-ubicacion">
-                        Cuilapa, Santa Rosa
-                    </p>
-
-                    <h3>Terreno en Cuilapa</h3>
-
-                    <div class="catalogo-datos">
-
-                        <span>950 m²</span>
-                        <span>Q 120,000</span>
-
-                    </div>
-
-                    <a href="index.php?pagina=detalle-terreno&id=3">
-                        Ver detalles →
-                    </a>
-
-                </div>
-
-            </article>
-
-            <!-- Terreno Oratorio 2 -->
-            <article class="catalogo-card" data-departamento="oratorio" data-precio = "250000" data-area = "1000">
-
-                <div class="catalogo-imagen">
-
-                    <img src="assets/img/terrenos/Toratorio2.jpg"
-                    alt="Terreno disponible en Oratorio">
-
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
-
-                </div>
-
-                <div class="catalogo-info">
-
-                    <p class="catalogo-ubicacion">
-                        Oratorio, Santa Rosa
-                    </p>
-
-                    <h3>Terreno en Oratorio</h3>
-
-                    <div class="catalogo-datos">
-                        <span>1,000 m²</span>
-                        <span>Q 250,000</span>
-                    </div>
-
-                    <a href="index.php?pagina=detalle-terreno&id=4">
-                        Ver detalles →
-                    </a>
-
-                </div>
-
-            </article>
-
-            <!-- Terreno Cuilapa 3 -->
-            <article class="catalogo-card" data-departamento="cuilapa" data-precio = "100000" data-area = "875">
-
-                <div class="catalogo-imagen">
-
-                    <img src="assets/img/terrenos/Tcuilapa3.jpg"
-                    alt="Terreno disponible en Cuilapa">
-
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
-
-                </div>
-
-                <div class="catalogo-info">
-
-                    <p class="catalogo-ubicacion">
-                        Cuilapa, Santa Rosa
-                    </p>
-
-                    <h3>Terreno en Cuilapa</h3>
-
-                    <div class="catalogo-datos">
-                        <span>875 m²</span>
-                        <span>Q 100,000</span>
-                    </div>
-
-                    <a href="index.php?pagina=detalle-terreno&id=5">
-                        Ver detalles →
-                    </a>
-
-                </div>
-
-            </article>
-
-            <!-- Terreno Oratorio 3 -->
-            <article class="catalogo-card" data-departamento="oratorio" data-precio = "325000" data-area = "1200">
-
-                <div class="catalogo-imagen">
-
-                    <img src="assets/img/terrenos/Toratorio3.jpg"
-                    alt="Terreno disponible en Oratorio">
-
-                    <span class="catalogo-estado">
-                        Disponible
-                    </span>
-
-                </div>
-
-                <div class="catalogo-info">
-
-                    <p class="catalogo-ubicacion">
-                        Oratorio, Santa Rosa
-                    </p>
-
-                    <h3>Terreno en Oratorio</h3>
-
-                    <div class="catalogo-datos">
-                        <span>1,200 m²</span>
-                        <span>Q 325,000</span>
-                    </div>
-
-                    <a href="index.php?pagina=detalle-terreno&id=6">
-                        Ver detalles →
-                    </a>
-
-                </div>
-
-            </article>
-
-        </div>
+        <?php endif; ?>
 
     </div>
 

@@ -1,3 +1,43 @@
+<?php
+
+require_once __DIR__ . '/../../config/conexion.php';
+
+// Consultar terrenos publicados y destacados
+$sqlDestacados = "
+    SELECT
+        t.id,
+        t.titulo,
+        t.precio,
+        t.area_m2,
+        m.nombre AS municipio,
+        d.nombre AS departamento,
+
+        (
+            SELECT f.ruta_imagen
+            FROM fotos_terreno f
+            WHERE f.terreno_id = t.id
+            ORDER BY f.es_portada DESC, f.orden ASC, f.id ASC
+            LIMIT 1
+        ) AS imagen_portada
+
+    FROM terrenos t
+
+    INNER JOIN municipios m
+        ON m.id = t.municipio_id
+
+    INNER JOIN departamentos d
+        ON d.id = m.departamento_id
+
+    WHERE t.publicado = 1
+      AND t.destacado = 1
+
+    ORDER BY t.fecha_creacion DESC, t.id DESC
+";
+
+$terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
+
+?>
+
 <section class = "hero">
 
     <!-- Capa oscura sobre la imagen -->
@@ -77,133 +117,59 @@
 
             <div class="terreno-track">
 
-                <!-- Aca van las tarjetas de los terrenos destacados para el carrusel de terrenos -->
+                <?php if (!empty($terrenosDestacados)): ?>
 
+                    <?php foreach ($terrenosDestacados as $terrenoDestacado): ?>
 
-                <!-- Terreno en cuilapa 1 -->
-                <div class="terreno-card">
+                        <?php
+                            $imagenDestacada = $terrenoDestacado['imagen_portada']
+                                ?: 'assets/img/terrenos/Tcuilapa.jpg';
+                        ?>
 
-                    <img src="assets/img/terrenos/Tcuilapa.jpg" alt="Terreno en Cuilapa">
+                        <div class="terreno-card">
 
-                    <div class="terreno-info">
+                            <img
+                                src="<?= htmlspecialchars($imagenDestacada, ENT_QUOTES, 'UTF-8') ?>"
+                                alt="Terreno en <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>"
+                            >
 
-                        <h3>Terreno en Cuilapa</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 1,200 m²</p>
-                        <p class="precio">💰 Q 350,000</p>
+                            <div class="terreno-info">
 
-                        <a href="#">Ver detalles</a>
+                                <h3>
+                                    <?= htmlspecialchars($terrenoDestacado['titulo'], ENT_QUOTES, 'UTF-8') ?>
+                                </h3>
 
-                    </div>
-                    <!-- Fin de terreno-info -->
+                                <p>
+                                    📍 <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>,
+                                    <?= htmlspecialchars($terrenoDestacado['departamento'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
 
-                </div>
-                <!-- Fin de terreno-card -->
+                                <p>
+                                    📐 <?= number_format((float)$terrenoDestacado['area_m2']) ?> m²
+                                </p>
 
+                                <p class="precio">
+                                    💰 Q <?= number_format((float)$terrenoDestacado['precio']) ?>
+                                </p>
 
-                <!-- Terreno en oratorio 1 -->
-                <div class="terreno-card">
+                                <a href="index.php?pagina=detalle-terreno&id=<?= (int)$terrenoDestacado['id'] ?>">
+                                    Ver detalles
+                                </a>
 
-                    <img src="assets/img/terrenos/Toratorio.jpg" alt="Terreno en Oratorio">
+                            </div>
 
-                    <div class="terreno-info">
+                        </div>
 
-                        <h3>Terreno en Oratorio</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 900 m²</p>
-                        <p class="precio">💰 Q 250,000</p>
+                    <?php endforeach; ?>
 
-                        <a href="#">Ver detalles</a>
+                <?php else: ?>
 
-                    </div>
-                    <!-- Fin de terreno-info -->
+                    <p class="terrenos-destacados-vacio">
+                        Actualmente no tenemos terrenos destacados.
+                        Pronto encontrarás nuevas propiedades aquí.
+                    </p>
 
-                </div>
-                <!-- Fin de terreno-card -->
-
-
-                <!-- Terreno en cuilapa 2 -->
-                <div class="terreno-card">
-
-                    <img src="assets/img/terrenos/Tcuilapa2.jpg" alt="Terreno en Cuilapa">
-
-                    <div class="terreno-info">
-
-                        <h3>Terreno en Cuilapa</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 950 m²</p>
-                        <p class="precio">💰 Q 120,000</p>
-
-                        <a href="#">Ver detalles</a>
-
-                    </div>
-                    <!-- Fin de terreno-info -->
-
-                </div>
-                <!-- Fin de terreno-card -->
-
-
-                <!-- Terreno en oratorio 2 -->
-                <div class="terreno-card">
-
-                    <img src="assets/img/terrenos/Toratorio2.jpg" alt="Terreno en Oratorio">
-
-                    <div class="terreno-info">
-
-                        <h3>Terreno en Oratorio</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 1,000 m²</p>
-                        <p class="precio">💰 Q 250,000</p>
-
-                        <a href="#">Ver detalles</a>
-
-                    </div>
-                    <!-- Fin de terreno-info -->
-
-                </div>
-                <!-- Fin de terreno-card -->
-
-
-                <!-- Terreno en cuilapa 3 -->
-                <div class="terreno-card">
-
-                    <img src="assets/img/terrenos/Tcuilapa3.jpg" alt="Terreno en Cuilapa">
-
-                    <div class="terreno-info">
-
-                        <h3>Terreno en Cuilapa</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 875 m²</p>
-                        <p class="precio">💰 Q 100,000</p>
-
-                        <a href="#">Ver detalles</a>
-
-                    </div>
-                    <!-- Fin de terreno-info -->
-
-                </div>
-                <!-- Fin de terreno-card -->
-
-
-                <!-- Terreno en oratorio 3 -->
-                <div class="terreno-card">
-
-                    <img src="assets/img/terrenos/Toratorio3.jpg" alt="Terreno en Oratorio">
-
-                    <div class="terreno-info">
-
-                        <h3>Terreno en Oratorio</h3>
-                        <p>📍 Santa Rosa</p>
-                        <p>📐 1,200 m²</p>
-                        <p class="precio">💰 Q 325,000</p>
-
-                        <a href="#">Ver detalles</a>
-
-                    </div>
-                    <!-- Fin de terreno-info -->
-
-                </div>
-                <!-- Fin de terreno-card -->
+                <?php endif; ?>
 
             </div>
             <!-- Fin de terreno-track -->

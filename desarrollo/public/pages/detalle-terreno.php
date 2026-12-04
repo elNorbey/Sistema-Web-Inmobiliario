@@ -1,137 +1,181 @@
-
 <?php
 
-// Asegurar la disponibilidad de los datos de contacto
+// Configuración de contacto
 if (!isset($contactoEmpresa)) {
     $contactoEmpresa = require __DIR__ . '/../includes/configuracion-contacto.php';
 }
 
-// Identificador del terreno recibido por la URL
-$idTerreno = $_GET['id'] ?? null;
+// Conexión a MySQL
+require_once __DIR__ . '/../../config/conexion.php';
 
+// Obtener el ID del terreno
+$idTerreno = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-// Datos provisionales de los terrenos
-$terrenos = [
+if (!$idTerreno || $idTerreno < 1) {
+    http_response_code(404);
+    exit('Terreno no encontrado');
+}
 
-    // TERRENO 1 - CUILAPA
-    1 => [
-        'nombre' => 'Terreno en Cuilapa',
-        'ubicacion' => 'Cuilapa, Santa Rosa',
-        'precio' => 350000,
-        'area' => 1200,
-        'imagen' => 'Tcuilapa.jpg',
-        'galeria'=> ['Tcuilapa.jpg'],
-        'estado' => 'Disponible'
-    ],
+// Consultar el terreno solicitado
+$sqlTerreno = "
+    SELECT
+        t.id,
+        t.municipio_id,
+        t.titulo AS nombre,
+        CONCAT(m.nombre, ', ', d.nombre) AS ubicacion,
+        t.precio,
+        t.area_m2 AS area,
+        t.tipo_uso,
+        t.acceso,
+        t.servicios,
+        t.topografia,
+        t.uso_suelo,
+        t.descripcion,
+        t.ideal_para,
+        t.estado_comercial AS estado
 
-    // TERRENO 2 - ORATORIO
-    2 => [
-        'nombre' => 'Terreno en Oratorio',
-        'ubicacion' => 'Oratorio, Santa Rosa',
-        'precio' => 250000,
-        'area' => 900,
-        'imagen' => 'Toratorio.jpg',
-        'galeria' => [
-            'Toratorio.jpg',
-            'Tcuilapa.jpg',
-            'Toratorio2.jpg',
-            'Tcuilapa2.jpg',
-            'Toratorio3.jpg',
-            'Tcuilapa3.jpg'
-            ],
-        'estado' => 'Disponible'
-    ],
+    FROM terrenos t
 
-    // TERRENO 3 - CUILAPA
-    3 => [
-        'nombre' => 'Terreno en Cuilapa',
-        'ubicacion' => 'Cuilapa, Santa Rosa',
-        'precio' => 120000,
-        'area' => 950,
-        'imagen' => 'Tcuilapa2.jpg',
-        'galeria'=> ['Tcuilapa2.jpg'],
-        'estado' => 'Disponible'
-    ],
+    INNER JOIN municipios m
+        ON m.id = t.municipio_id
 
-    // TERRENO 4 - ORATORIO
-    4 => [
-        'nombre' => 'Terreno en Oratorio',
-        'ubicacion' => 'Oratorio, Santa Rosa',
-        'precio' => 250000,
-        'area' => 1000,
-        'imagen' => 'Toratorio2.jpg',
-        'galeria'=> ['Toratorio2.jpg'],
-        'estado' => 'Disponible'
-    ],
+    INNER JOIN departamentos d
+        ON d.id = m.departamento_id
 
-    // TERRENO 5 - CUILAPA
-    5 => [
-        'nombre' => 'Terreno en Cuilapa',
-        'ubicacion' => 'Cuilapa, Santa Rosa',
-        'precio' => 100000,
-        'area' => 875,
-        'imagen' => 'Tcuilapa3.jpg',
-        'galeria'=> ['Tcuilapa3.jpg'],
-        'estado' => 'Disponible'
-    ],
+    WHERE t.id = :id
+      AND t.publicado = 1
 
-    // TERRENO 6 - ORATORIO
-    6 => [
-        'nombre' => 'Terreno en Oratorio',
-        'ubicacion' => 'Oratorio, Santa Rosa',
-        'precio' => 325000,
-        'area' => 1200,
-        'imagen' => 'Toratorio3.jpg',
-        'galeria'=> ['Toratorio3.jpg'],
-        'estado' => 'Disponible'
-    ]
+    LIMIT 1
+";
 
-];
+$stmtTerreno = $pdo->prepare($sqlTerreno);
+$stmtTerreno->execute(['id' => $idTerreno]);
 
+$terreno = $stmtTerreno->fetch();
 
-// Buscar el terreno solicitado
-$terreno = $terrenos[$idTerreno] ?? null;
-
-// Verificar si existe
 if (!$terreno) {
     http_response_code(404);
     exit('Terreno no encontrado');
 }
 
-
-// Información adicional del terreno
-// Estos valores se completarán con los datos oficiales.
-
-$terreno += [
-
-    'tipo_uso' => 'Por confirmar',
-
-    'acceso' => 'Por confirmar',
-
-    'servicios' => 'Por confirmar',
-
-    'topografia' => 'Por confirmar',
-
-    'uso_suelo' => 'Por confirmar',
-
-    'descripcion' => 'Información descriptiva pendiente de confirmar.',
-
-    'ideal_para' => [
-        'Información por confirmar'
-    ]
-
+// Valores provisionales para características pendientes
+$camposPendientes = [
+    'tipo_uso',
+    'acceso',
+    'servicios',
+    'topografia',
+    'uso_suelo',
+    'descripcion'
 ];
 
-// Preparar las fotografías del terreno
-$fotosTerreno = !empty($terreno['galeria'])
-    ? array_values($terreno['galeria'])
-    : [$terreno['imagen']];
+foreach ($camposPendientes as $campo) {
+    if (empty($terreno[$campo])) {
+        $terreno[$campo] = 'Por confirmar';
+    }
+}
 
-// Índice inicial de la fotografía
+// Recuperar los usos ideales almacenados como JSON
+$usosIdeales = json_decode($terreno['ideal_para'] ?? '', true);
+
+$terreno['ideal_para'] = (
+    is_array($usosIdeales) && !empty($usosIdeales)
+)
+    ? $usosIdeales
+    : ['Información por confirmar'];
+
+
+// Imagen de reemplazo cuando no existen fotografías
+$imagenSinFoto = 'data:image/svg+xml,' . rawurlencode(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">
+        <rect width="1200" height="800" fill="#eef1ec"/>
+        <text x="600" y="400"
+              text-anchor="middle"
+              font-family="Arial"
+              font-size="38"
+              fill="#52665b">
+            Fotografia no disponible
+        </text>
+    </svg>'
+);
+
+
+// Consultar fotografías del terreno
+$sqlFotos = "
+    SELECT ruta_imagen
+    FROM fotos_terreno
+    WHERE terreno_id = :id
+    ORDER BY es_portada DESC, orden ASC, id ASC
+";
+
+$stmtFotos = $pdo->prepare($sqlFotos);
+$stmtFotos->execute(['id' => $idTerreno]);
+
+$fotosTerreno = array_column(
+    $stmtFotos->fetchAll(),
+    'ruta_imagen'
+);
+
+// Si no tiene fotografías, utilizar una imagen de reemplazo
+if (empty($fotosTerreno)) {
+    $fotosTerreno = [$imagenSinFoto];
+}
+
 $fotoInicial = 0;
 
 
+// Consultar terrenos relacionados
+$sqlRelacionados = "
+    SELECT
+        t.id,
+        t.titulo AS nombre,
+        CONCAT(m.nombre, ', ', d.nombre) AS ubicacion,
+        t.precio,
+        t.area_m2 AS area,
+
+        COALESCE(
+            (
+                SELECT f.ruta_imagen
+                FROM fotos_terreno f
+                WHERE f.terreno_id = t.id
+                ORDER BY f.es_portada DESC, f.orden ASC, f.id ASC
+                LIMIT 1
+            ),
+            :imagen_fallback
+        ) AS imagen
+
+    FROM terrenos t
+
+    INNER JOIN municipios m
+        ON m.id = t.municipio_id
+
+    INNER JOIN departamentos d
+        ON d.id = m.departamento_id
+
+    WHERE t.publicado = 1
+        AND t.id <> :id_terreno
+        AND t.municipio_id = :municipio_id
+
+    ORDER BY t.fecha_creacion DESC, t.id DESC
+    LIMIT 3
+";
+
+$stmtRelacionados = $pdo->prepare($sqlRelacionados);
+
+$stmtRelacionados->execute([
+    'imagen_fallback' => $imagenSinFoto,
+    'id_terreno' => $idTerreno,
+    'municipio_id' => (int)$terreno['municipio_id']
+]);
+
+// Indexar los relacionados por su ID
+$terrenos = [];
+
+while ($relacionado = $stmtRelacionados->fetch()) {
+    $terrenos[$relacionado['id']] = $relacionado;
+}
+
 ?>
+
 <main class="detalle-terreno">
 
     <!-- HERO DEL CARRUSEL -->
@@ -140,7 +184,7 @@ $fotoInicial = 0;
     <!-- Fotografía activa -->
     <img
         id="fotoHero"
-        src="assets/img/terrenos/<?= htmlspecialchars($fotosTerreno[$fotoInicial]) ?>"
+        src="<?= htmlspecialchars($fotosTerreno[$fotoInicial], ENT_QUOTES, 'UTF-8') ?>"
         alt="<?= htmlspecialchars($terreno['nombre']) ?>"
         class="detalle-hero-imagen"
     >
@@ -351,7 +395,7 @@ $fotoInicial = 0;
 
             <img
                 id="fotoGaleria"
-                src="assets/img/terrenos/<?= htmlspecialchars($fotosTerreno[$fotoInicial]) ?>"
+                src="<?= htmlspecialchars($fotosTerreno[$fotoInicial], ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($terreno['nombre']) ?>"
             >
 
@@ -508,6 +552,14 @@ $fotoInicial = 0;
 
     <div class="terrenos-relacionados-grid">
 
+        <?php if (empty($terrenos)): ?>
+
+            <p class="terrenos-relacionados-vacio">
+                No hay más terrenos disponibles en este municipio.
+            </p>
+
+        <?php else: ?>
+
         <?php
         $contadorRelacionados = 0;
 
@@ -531,7 +583,7 @@ $fotoInicial = 0;
                     <div class="terreno-relacionado-imagen">
 
                         <img
-                            src="assets/img/terrenos/<?= htmlspecialchars($terrenoRelacionado['imagen'], ENT_QUOTES, 'UTF-8') ?>"
+                            src="<?= htmlspecialchars($terrenoRelacionado['imagen'], ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($terrenoRelacionado['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                         >
 
@@ -570,6 +622,8 @@ $fotoInicial = 0;
             </article>
 
         <?php endforeach; ?>
+        
+        <?php endif; ?>
 
     </div>
 

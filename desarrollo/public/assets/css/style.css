@@ -386,6 +386,12 @@ CARRUSEL DE TERRENOS DESTACADOS
 
     transition: transform .5s ease;
 
+    justify-content: center;
+
+    margin-inline: auto;
+
+    will-change: transform;
+
 }
 
 .carousel-controles{

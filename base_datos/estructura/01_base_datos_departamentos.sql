@@ -1,0 +1,14 @@
+CREATE DATABASE IF NOT EXISTS cjinversiones_db
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_0900_ai_ci;
+
+USE cjinversiones_db;
+
+USE cjinversiones_db;
+CREATE TABLE IF NOT EXISTS departamentos (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;

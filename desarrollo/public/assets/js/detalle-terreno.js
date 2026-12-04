@@ -68,12 +68,21 @@ if (navbar && hero) {
     }
 
     // Estado del carrusel
-    const rutaBase = 'assets/img/terrenos/';
     let indiceActual = 0;
 
-    // Construir la ruta de cada fotografía
+    // Obtener la ruta de cada fotografía
     function obtenerRuta(foto) {
-        return rutaBase + encodeURIComponent(foto);
+
+        // Las imágenes de reemplazo utilizan una URL data:
+        if (foto.startsWith('data:image/')) {
+         return foto;
+        }
+
+        // Conservar las carpetas y codificar cada segmento de la ruta
+        return foto
+            .split('/')
+            .map(segmento => encodeURIComponent(segmento))
+            .join('/');
     }
 
     // Cambiar fotografía activa
