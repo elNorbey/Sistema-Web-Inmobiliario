@@ -13,6 +13,11 @@ if (empty($_SESSION['logout_csrf'])) {
     $_SESSION['logout_csrf'] = bin2hex(random_bytes(32));
 }
 
+// Token de seguridad para eliminar terrenos
+if (empty($_SESSION['eliminar_terreno_csrf'])) {
+    $_SESSION['eliminar_terreno_csrf'] = bin2hex(random_bytes(32));
+}
+
 // Conexión con MySQL
 require_once __DIR__ . '/../../../config/conexion.php';
 
@@ -54,6 +59,13 @@ $totalTerrenos = count($terrenos);
 
 $actualizado = isset($_GET['actualizado'])
     && $_GET['actualizado'] === '1';
+
+    // Resultado de la eliminación
+    $eliminado = isset($_GET['eliminado'])
+        && $_GET['eliminado'] === '1';
+
+    $errorEliminar = isset($_GET['error'])
+        && $_GET['error'] === 'eliminar';
 
 ?>
 
@@ -187,6 +199,22 @@ $actualizado = isset($_GET['actualizado'])
 
                 <div class="admin-mensaje-exito">
                     ¡Los datos del terreno se actualizaron correctamente!
+                </div>
+
+            <?php endif; ?>
+
+            <?php if ($eliminado): ?>
+
+                <div class="admin-mensaje-exito">
+                    El terreno y sus fotografías se eliminaron correctamente.
+                </div>
+
+            <?php endif; ?>
+
+            <?php if ($errorEliminar): ?>
+
+                <div class="admin-formulario-error">
+                    No fue posible eliminar el terreno. Intenta nuevamente.
                 </div>
 
             <?php endif; ?>
@@ -393,6 +421,41 @@ $actualizado = isset($_GET['actualizado'])
                                                 >
                                                     ▧ Administrar fotos
                                                 </a>
+
+                                                <?php if (($_SESSION['admin_rol'] ?? '') === 'administrador'): ?>
+
+                                                <form
+                                                    action="eliminar.php"
+                                                    method="POST"
+                                                    onsubmit="return confirm('¿Estás seguro de eliminar este terreno? También se eliminarán sus fotografías. Esta acción no se puede deshacer.');"
+                                                >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="csrf_token"
+                                                        value="<?= htmlspecialchars(
+                                                        $_SESSION['eliminar_terreno_csrf'],
+                                                        ENT_QUOTES,
+                                                        'UTF-8'
+                                                        ) ?>"
+                                                    >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="id"
+                                                        value="<?= (int)$terreno['id'] ?>"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="admin-btn-eliminar-terreno"
+                                                    >
+                                                        Eliminar terreno
+                                                    </button>
+
+                                                </form>
+
+                                                <?php endif; ?>
 
                                             </div>
                                         </td>

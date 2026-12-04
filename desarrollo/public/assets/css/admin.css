@@ -1364,3 +1364,21 @@ body {
     outline-offset: 4px;
     border-radius: 3px;
 }
+
+/* BOTÓN ELIMINAR TERRENO */
+.admin-btn-eliminar-terreno {
+    width: 100%;
+    padding: 9px 13px;
+    background: #FCE8E6;
+    color: #A12D25;
+    border: 1px solid #E8B8B3;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-btn-eliminar-terreno:hover {
+    background: #F5D2CE;
+}
