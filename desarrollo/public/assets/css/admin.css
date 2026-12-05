@@ -1382,3 +1382,33 @@ body {
 .admin-btn-eliminar-terreno:hover {
     background: #F5D2CE;
 }
+
+/* ACCIONES DE USUARIOS */
+.admin-btn-usuario-estado {
+    width: 100%;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-btn-usuario-estado.desactivar {
+    background: #FCE8E6;
+    color: #A12D25;
+}
+
+.admin-btn-usuario-estado.desactivar:hover {
+    background: #F5D2CE;
+}
+
+.admin-btn-usuario-estado.activar {
+    background: #E2F0E6;
+    color: #24583E;
+}
+
+.admin-btn-usuario-estado.activar:hover {
+    background: #CDE6D4;
+}

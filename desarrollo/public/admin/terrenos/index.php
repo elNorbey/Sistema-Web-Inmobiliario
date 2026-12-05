@@ -2,6 +2,9 @@
 
 session_start();
 
+// Verificar estado y permisos actuales de la cuenta
+require_once __DIR__ . '/../includes/verificar-sesion.php';
+
 // Proteger el acceso al módulo
 if (!isset($_SESSION['admin_id'])) {
     header('Location: ../login.php');
@@ -113,11 +116,14 @@ $actualizado = isset($_GET['actualizado'])
 
                 <p class="admin-menu-titulo">SISTEMA</p>
 
-                <div class="admin-menu-item pendiente">
-                    <span>♙</span>
-                    Usuarios
-                    <small>Próximamente</small>
-                </div>
+                <?php if (($_SESSION['admin_rol'] ?? '') === 'administrador'): ?>
+
+                    <a href="../usuarios/index.php" class="admin-menu-item">
+                        <span>♙</span>
+                        Usuarios
+                    </a>
+
+                <?php endif; ?>
 
             </nav>
 

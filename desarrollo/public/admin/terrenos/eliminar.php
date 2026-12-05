@@ -3,6 +3,9 @@
 
 session_start();
 
+// Verificar estado y permisos actuales de la cuenta
+require_once __DIR__ . '/../includes/verificar-sesion.php';
+
 // ==========================================
 // PROTEGER EL ACCESO
 // Solo el administrador puede eliminar terrenos.
