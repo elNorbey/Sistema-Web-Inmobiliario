@@ -57,7 +57,7 @@
             rgba(23, 61, 43, 0.70) 57%,
             rgba(23, 61, 43, 0.12) 100%
         ),
-        url("../img/nosotros/header.jpg") right center / cover no-repeat;
+        url("../img/nosotros/optimizadas/header.webp") right center / cover no-repeat;
 }
 
 .nosotros-hero::before,
@@ -305,7 +305,7 @@
             rgba(23, 61, 43, 0.78) 55%,
             #1F4D3B 100%
         ),
-        url("../img/nosotros/footer.jpg") center 45% / cover no-repeat;
+        url("../img/nosotros/optimizadas/footer.webp") center 45% / cover no-repeat;
 
     text-align: center;
 }
