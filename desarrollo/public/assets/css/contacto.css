@@ -1,0 +1,413 @@
+
+/* ==========================================
+   CONTACTO - CJINVERSIONES
+========================================== */
+
+.contacto-page {
+    width: 100%;
+    overflow: hidden;
+    color: #26382F;
+    font-family: 'Poppins', sans-serif;
+}
+
+.contacto-page *,
+.contacto-page *::before,
+.contacto-page *::after {
+    box-sizing: border-box;
+}
+
+.contacto-contenedor {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+.contacto-etiqueta {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #C8A14A;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.contacto-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 390px;
+    padding: 145px 24px 85px;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 85% 40%,
+            rgba(200, 161, 74, 0.15),
+            transparent 30%
+        ),
+        linear-gradient(120deg, #173D2B, #245943);
+}
+
+.contacto-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 360px;
+    height: 360px;
+    top: 50%;
+    right: 10%;
+    transform: translateY(-50%);
+    border: 1px solid rgba(216, 185, 107, 0.22);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 45px rgba(255, 255, 255, 0.025),
+        0 0 0 90px rgba(255, 255, 255, 0.02);
+}
+
+.contacto-hero h1 {
+    max-width: 800px;
+    margin: 0 0 22px;
+    color: #FFFFFF;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(39px, 5vw, 58px);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.contacto-hero h1 span {
+    display: block;
+    color: #D8B96B;
+}
+
+.contacto-hero p {
+    max-width: 650px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* ==========================================
+   SECCIÓN PRINCIPAL
+========================================== */
+
+.contacto-seccion {
+    padding: 100px 24px;
+    background: #F5F5F0;
+}
+
+.contacto-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: start;
+    gap: 75px;
+}
+
+/* ==========================================
+   INFORMACIÓN DE CONTACTO
+========================================== */
+
+.contacto-informacion {
+    padding-top: 15px;
+}
+
+.contacto-informacion h2 {
+    margin: 0 0 20px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 3.5vw, 40px);
+    line-height: 1.25;
+}
+
+.contacto-descripcion {
+    margin: 0 0 35px;
+    color: #68746C;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* TARJETAS DE CONTACTO */
+
+.contacto-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 17px;
+    padding: 22px 20px;
+
+    border: 1px solid #E6E9E2;
+    border-radius: 5px;
+    background: #FFFFFF;
+
+    text-decoration: none;
+    box-shadow: 0 5px 20px rgba(23, 61, 43, 0.035);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.contacto-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(200, 161, 74, 0.55);
+    box-shadow: 0 12px 28px rgba(23, 61, 43, 0.08);
+}
+
+.contacto-icono {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+    background: #F4F0E4;
+    color: #A98235;
+
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.contacto-card > div {
+    min-width: 0;
+}
+
+.contacto-card strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+}
+
+.contacto-card p {
+    margin: 0 0 5px;
+    color: #68746C;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.contacto-card small {
+    color: #A98235;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   FORMULARIO
+========================================== */
+
+.contacto-formulario {
+    padding: 42px;
+    border: 1px solid #EBECE6;
+    border-radius: 6px;
+    background: #FFFFFF;
+    box-shadow: 0 15px 45px rgba(23, 61, 43, 0.06);
+}
+
+.contacto-formulario-encabezado {
+    margin-bottom: 32px;
+}
+
+.contacto-formulario-encabezado h2 {
+    margin: 0 0 14px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    line-height: 1.25;
+}
+
+.contacto-formulario-encabezado p {
+    margin: 0;
+    color: #68746C;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* CAMPOS */
+
+.contacto-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 21px;
+}
+
+.contacto-campo label {
+    color: #34473A;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.contacto-campo input,
+.contacto-campo select,
+.contacto-campo textarea {
+    width: 100%;
+    padding: 13px 15px;
+
+    border: 1px solid #DDE2DA;
+    border-radius: 4px;
+    outline: none;
+
+    background: #FAFBF8;
+    color: #26382F;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.contacto-campo input,
+.contacto-campo select {
+    min-height: 48px;
+}
+
+.contacto-campo textarea {
+    min-height: 135px;
+    resize: vertical;
+}
+
+.contacto-campo input::placeholder,
+.contacto-campo textarea::placeholder {
+    color: #A0A9A0;
+}
+
+.contacto-campo input:focus,
+.contacto-campo select:focus,
+.contacto-campo textarea:focus {
+    border-color: #A98235;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(200, 161, 74, 0.12);
+}
+
+/* BOTÓN ENVIAR */
+
+.contacto-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 20px;
+
+    border: 1px solid #C8A14A;
+    border-radius: 4px;
+
+    background: #C8A14A;
+    color: #173D2B;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.contacto-boton span {
+    font-size: 19px;
+}
+
+.contacto-boton:hover {
+    background: #173D2B;
+    border-color: #173D2B;
+    color: #FFFFFF;
+}
+
+.contacto-boton:focus-visible {
+    outline: 3px solid rgba(200, 161, 74, 0.45);
+    outline-offset: 3px;
+}
+
+.contacto-nota {
+    margin: 15px 0 0;
+    color: #89928A;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+
+    .contacto-grid {
+        grid-template-columns: 1fr;
+        gap: 55px;
+    }
+
+    .contacto-informacion {
+        padding-top: 0;
+    }
+
+    .contacto-hero::after {
+        right: -150px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .contacto-hero {
+        min-height: 350px;
+        padding: 125px 22px 70px;
+    }
+
+    .contacto-hero h1 {
+        font-size: 39px;
+    }
+
+    .contacto-hero p {
+        font-size: 13px;
+    }
+
+    .contacto-seccion {
+        padding: 65px 0;
+    }
+
+    .contacto-grid {
+        gap: 45px;
+    }
+
+    .contacto-informacion h2 {
+        font-size: 32px;
+    }
+
+    .contacto-card {
+        padding: 18px 15px;
+        gap: 13px;
+    }
+
+    .contacto-card strong {
+        font-size: 16px;
+    }
+
+    .contacto-formulario {
+        padding: 26px 19px;
+    }
+
+    .contacto-formulario-encabezado h2 {
+        font-size: 26px;
+    }
+
+    .contacto-formulario-encabezado p {
+        font-size: 12px;
+    }
+
+}

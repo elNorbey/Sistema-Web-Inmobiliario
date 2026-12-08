@@ -36,7 +36,7 @@ Este archivo sera reutilizado por todas las paginas del sitio
     
     <!-- Autor del sitio web -->
      <meta name = "author"
-         content = "Norbey Castillo">
+         content = " Inge. Norbey Castillo">
 
     <!-- Titulo -->
      <title>CJINVERSIONES - Sistema Inmobiliario</title>
@@ -58,6 +58,18 @@ Este archivo sera reutilizado por todas las paginas del sitio
         <?php if (($_GET['pagina'] ?? 'inicio') === 'detalle-terreno'): ?>
 
             <link rel="stylesheet" href="assets/css/detalle-terreno.css">
+
+        <?php endif; ?>
+
+        <?php if (($_GET['pagina'] ?? 'inicio') === 'nosotros'): ?>
+
+            <link rel="stylesheet" href="assets/css/nosotros.css">
+
+        <?php endif; ?>
+
+        <?php if (($_GET['pagina'] ?? 'inicio') === 'contacto'): ?>
+
+            <link rel="stylesheet" href="assets/css/contacto.css">
 
         <?php endif; ?>
 

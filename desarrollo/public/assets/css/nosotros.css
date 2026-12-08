@@ -1,0 +1,473 @@
+
+/* ==========================================
+   NOSOTROS - CJINVERSIONES
+   Identidad visual institucional
+========================================== */
+
+.nosotros-page {
+    width: 100%;
+    overflow: hidden;
+    color: #26382F;
+    font-family: 'Poppins', sans-serif;
+}
+
+.nosotros-page *,
+.nosotros-page *::before,
+.nosotros-page *::after {
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   ELEMENTOS GENERALES
+========================================== */
+
+.nosotros-contenedor {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+.nosotros-etiqueta {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #C8A14A;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.nosotros-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 560px;
+    padding: 145px 24px 100px;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            90deg,
+            #173D2B 0%,
+            #173D2B 28%,
+            rgba(23, 61, 43, 0.96) 40%,
+            rgba(23, 61, 43, 0.70) 57%,
+            rgba(23, 61, 43, 0.12) 100%
+        ),
+        url("../img/nosotros/header.jpg") right center / cover no-repeat;
+}
+
+.nosotros-hero::before,
+.nosotros-hero::after {
+    display: none;
+}
+
+.nosotros-hero-contenido {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+}
+
+.nosotros-hero h1 {
+    max-width: 850px;
+    margin: 0 0 25px;
+    color: #FFFFFF;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.nosotros-hero h1 span {
+    display: block;
+    color: #D8B96B;
+}
+
+.nosotros-hero-contenido > p {
+    max-width: 650px;
+    margin: 0 0 35px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+.nosotros-hero .nosotros-etiqueta {
+    color: #D8B96B;
+}
+
+.nosotros-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 15px 25px;
+    border: 1px solid #C8A14A;
+    border-radius: 4px;
+    background: #C8A14A;
+    color: #173D2B;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.nosotros-btn:hover {
+    background: transparent;
+    color: #FFFFFF;
+    transform: translateY(-3px);
+}
+
+.nosotros-btn span {
+    font-size: 19px;
+}
+
+/* ==========================================
+   QUIÉNES SOMOS
+========================================== */
+
+.nosotros-presentacion {
+    padding: 110px 24px;
+    background: #FFFFFF;
+}
+
+.nosotros-presentacion .nosotros-contenedor {
+    display: grid;
+    grid-template-columns: 1fr 0.9fr;
+    align-items: center;
+    gap: 90px;
+}
+
+.nosotros-presentacion-texto h2 {
+    margin: 0 0 28px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+}
+
+.nosotros-presentacion-texto h2 span {
+    color: #B18A36;
+}
+
+.nosotros-presentacion-texto p {
+    margin: 0 0 18px;
+    color: #68746C;
+    font-size: 15px;
+    line-height: 1.95;
+}
+
+/* Elemento visual sin imagen externa */
+
+.nosotros-presentacion-visual {
+    position: relative;
+    min-height: 420px;
+}
+
+.nosotros-visual-principal {
+    position: absolute;
+    inset: 15px 15px 15px 15px;
+    display: flex;
+    align-items: flex-end;
+    padding: 35px;
+    overflow: hidden;
+    border-radius: 5px;
+    background:
+        radial-gradient(
+            circle at 70% 30%,
+            rgba(200, 161, 74, 0.25),
+            transparent 35%
+        ),
+        linear-gradient(145deg, #315F46, #173D2B);
+    box-shadow: 0 20px 45px rgba(23, 61, 43, 0.14);
+}
+
+.nosotros-visual-principal::before {
+    content: "";
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    top: 45px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    border: 1px solid rgba(216, 185, 107, 0.5);
+}
+
+.nosotros-visual-principal::after {
+    content: "";
+    position: absolute;
+    width: 215px;
+    height: 215px;
+    top: 83px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.nosotros-visual-principal span {
+    position: relative;
+    z-index: 1;
+    color: #FFFFFF;
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+}
+
+/* ==========================================
+   PROPUESTA DE VALOR
+========================================== */
+
+.nosotros-propuesta {
+    padding: 105px 24px;
+    background: #F5F5F0;
+}
+
+.nosotros-seccion-encabezado {
+    max-width: 760px;
+    margin: 0 auto 60px;
+    text-align: center;
+}
+
+.nosotros-seccion-encabezado h2 {
+    margin: 0 0 20px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(31px, 4vw, 44px);
+    line-height: 1.25;
+}
+
+.nosotros-seccion-encabezado h2 span {
+    color: #B18A36;
+}
+
+.nosotros-seccion-encabezado p {
+    color: #68746C;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.nosotros-propuesta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.nosotros-propuesta-card {
+    min-height: 250px;
+    padding: 35px 30px;
+    border: 1px solid #E9EAE4;
+    border-radius: 5px;
+    background: #FFFFFF;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nosotros-propuesta-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 16px 35px rgba(23, 61, 43, 0.09);
+}
+
+.nosotros-card-numero {
+    display: inline-block;
+    margin-bottom: 30px;
+    color: #C8A14A;
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+}
+
+.nosotros-propuesta-card h3 {
+    margin: 0 0 15px;
+    color: #173D2B;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+}
+
+.nosotros-propuesta-card p {
+    margin: 0;
+    color: #68746C;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* ==========================================
+   LLAMADA A LA ACCIÓN
+========================================== */
+
+.nosotros-cta {
+    position: relative;
+    isolation: isolate;
+    padding: 110px 24px 120px;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(23, 61, 43, 0.65) 0%,
+            rgba(23, 61, 43, 0.78) 55%,
+            #1F4D3B 100%
+        ),
+        url("../img/nosotros/footer.jpg") center 45% / cover no-repeat;
+
+    text-align: center;
+}
+
+.nosotros-cta .nosotros-contenedor {
+    max-width: 850px;
+}
+
+.nosotros-cta h2 {
+    margin: 0 0 22px;
+    color: #FFFFFF;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 4vw, 48px);
+    line-height: 1.25;
+}
+
+.nosotros-cta h2 span {
+    display: block;
+    color: #D8B96B;
+}
+
+.nosotros-cta p {
+    max-width: 650px;
+    margin: 0 auto 32px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.nosotros-cta-botones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.nosotros-btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 25px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 4px;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.nosotros-btn-secundario:hover {
+    border-color: #D8B96B;
+    background: rgba(255, 255, 255, 0.08);
+    color: #D8B96B;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+
+    .nosotros-presentacion .nosotros-contenedor {
+        grid-template-columns: 1fr;
+        gap: 45px;
+    }
+
+    .nosotros-presentacion-visual {
+        min-height: 350px;
+    }
+
+    .nosotros-propuesta-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nosotros-hero::before {
+        right: -180px;
+    }
+
+    .nosotros-hero::after {
+        right: -110px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .nosotros-hero {
+    background:
+        linear-gradient(
+            rgba(23, 61, 43, 0.78),
+            rgba(23, 61, 43, 0.88)
+        ),
+        url("../img/nosotros/header.jpg") center / cover no-repeat;
+}
+
+    .nosotros-hero {
+        min-height: 510px;
+        padding: 125px 22px 75px;
+    }
+
+    .nosotros-hero h1 {
+        font-size: 39px;
+    }
+
+    .nosotros-hero-contenido > p {
+        font-size: 14px;
+    }
+
+    .nosotros-presentacion,
+    .nosotros-propuesta {
+        padding: 75px 0;
+    }
+
+    .nosotros-presentacion .nosotros-contenedor {
+        gap: 35px;
+    }
+
+    .nosotros-presentacion-texto h2 {
+        font-size: 34px;
+    }
+
+    .nosotros-presentacion-texto p {
+        font-size: 14px;
+    }
+
+    .nosotros-presentacion-visual {
+        min-height: 280px;
+    }
+
+    .nosotros-visual-principal {
+        padding: 25px;
+    }
+
+    .nosotros-visual-principal span {
+        font-size: 22px;
+    }
+
+    .nosotros-propuesta-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .nosotros-propuesta-card {
+        min-height: auto;
+    }
+
+    .nosotros-cta {
+        padding: 75px 22px;
+    }
+
+    .nosotros-cta h2 {
+        font-size: 34px;
+    }
+
+    .nosotros-cta-botones {
+        flex-direction: column;
+    }
+
+    .nosotros-cta-botones a {
+        width: 100%;
+    }
+
+}

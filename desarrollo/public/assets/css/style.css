@@ -167,6 +167,105 @@ button{
 
 }
 
+/* ==============================================
+   IMAGEN ALTERNATIVA PARA MUNICIPIOS SIN FOTO
+============================================== */
+
+.departamento-imagen-placeholder {
+
+    position: relative;
+
+    isolation: isolate;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 100%;
+    height: 260px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 75% 35%,
+            rgba(200, 161, 74, 0.18),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #173D2B,
+            #245943
+        );
+
+}
+
+/* Elementos decorativos */
+
+.departamento-imagen-placeholder::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    border: 1px solid rgba(216, 185, 107, 0.45);
+
+    transform: rotate(45deg);
+
+    transition: transform .6s ease;
+
+}
+
+.departamento-imagen-placeholder::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 135px;
+    height: 135px;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+
+    transform: rotate(45deg);
+
+}
+
+/* Nombre del municipio */
+
+.departamento-imagen-placeholder span {
+
+    position: relative;
+
+    z-index: 1;
+
+    max-width: 85%;
+
+    color: var(--white);
+
+    font-family: var(--title-font);
+
+    font-size: 2rem;
+
+    font-weight: 600;
+
+    text-align: center;
+
+}
+
+/* Efecto al pasar el cursor */
+
+.departamento-card:hover .departamento-imagen-placeholder::before {
+
+    transform: rotate(60deg) scale(1.12);
+
+}
+
 .departamento-card:hover img{
 
     transform: scale(1.08);
@@ -836,131 +935,196 @@ CARRUSEL DE TERRENOS DESTACADOS
 
 }
 
-/*
-==============================================
-        FOOTER
-==============================================
-*/
 
-.footer{
+/* ==============================================
+   FOOTER - CJINVERSIONES
+============================================== */
 
+.footer {
     background: var(--primary-color);
-
     color: var(--white);
-
-    padding: 80px 0 0;
-
+    padding: 75px 0 0;
 }
 
-.footer-contenido{
+/* CONTENEDOR PRINCIPAL */
+
+.footer-contenido {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
 
     display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr 1.3fr;
 
-    grid-template-columns: 2fr 1fr 1.5fr;
-
-    gap: 70px;
-
-    padding-bottom: 60px;
-
+    gap: 55px;
+    padding-bottom: 55px;
 }
 
-.footer-navegacion{
+/* IDENTIDAD DE LA EMPRESA */
 
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: flex-start;
-
-    gap: 12px;
-
-}
-
-.footer-navegacion a{
-
-    font-family: var(--text-font);
-
-    color: rgba(255,255,255,.75);
-
-    transition: var(--transition);
-
-}
-
-.footer-navegacion a:hover{
-
-    color: var(--secondary-color);
-
-    transform: translateX(5px);
-
-}
-
-.footer-empresa h2{
-
+.footer-marca h2 {
     font-family: var(--title-font);
-
     font-size: 2rem;
-
     color: var(--white);
-
-    margin-bottom: 20px;
-
+    margin: 0 0 20px;
 }
 
-.footer-empresa p{
+.footer-marca p {
+    max-width: 390px;
+    font-family: var(--text-font);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+/* TÍTULOS DE COLUMNAS */
+
+.footer h3 {
+    font-family: var(--title-font);
+    font-size: 1.35rem;
+    color: var(--secondary-color);
+    margin: 0 0 22px;
+}
+
+/* NAVEGACIÓN Y CONTACTO */
+
+.footer-enlaces ul,
+.footer-contacto ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* ENLACES GENERALES */
+
+.footer-enlaces a,
+.footer-contacto a,
+.footer-administracion a {
+    font-family: var(--text-font);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.footer-enlaces a:visited,
+.footer-contacto a:visited,
+.footer-administracion a:visited {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-enlaces a:hover,
+.footer-contacto a:hover,
+.footer-administracion a:hover {
+    color: var(--secondary-color);
+}
+
+/* EFECTO DE NAVEGACIÓN */
+
+.footer-enlaces a:hover {
+    transform: translateX(5px);
+}
+
+/* ACCESO ADMINISTRATIVO */
+
+.footer-administracion p {
+    max-width: 250px;
+    margin: 0 0 18px;
 
     font-family: var(--text-font);
-
-    color: rgba(255,255,255,.75);
-
+    color: rgba(255, 255, 255, 0.70);
+    font-size: 13px;
     line-height: 1.8;
-
-    max-width: 400px;
-
 }
 
-.footer h3{
+.footer-administracion a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
 
-    font-family: var(--title-font);
+    padding: 10px 14px;
 
-    font-size: 1.4rem;
+    border: 1px solid rgba(200, 161, 74, 0.55);
+    border-radius: 4px;
 
     color: var(--secondary-color);
-
-    margin-bottom: 20px;
-
+    font-weight: 500;
 }
 
-.footer-contacto p{
-
-    font-family: var(--text-font);
-
-    color: rgba(255,255,255,.75);
-
-    line-height: 1.8;
-
-    margin-bottom: 8px;
-
+.footer-administracion a:visited {
+    color: var(--secondary-color);
 }
 
-.footer-inferior{
+.footer-administracion a:hover {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: var(--primary-color);
+}
 
-    border-top: 1px solid rgba(255,255,255,.15);
+/* COPYRIGHT */
 
-    padding: 25px 0;
-
+.footer-inferior {
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 24px;
     text-align: center;
-
 }
 
-.footer-inferior p{
+.footer-inferior p {
+    max-width: 1180px;
+    margin: 0 auto;
 
     font-family: var(--text-font);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+}
 
-    color: rgba(255,255,255,.65);
+/* ==============================================
+   RESPONSIVE
+============================================== */
 
-    font-size: .9rem;
+@media (max-width: 1000px) {
+
+    .footer-contenido {
+        grid-template-columns: 1.5fr 1fr;
+        gap: 45px;
+    }
 
 }
+
+@media (max-width: 600px) {
+
+    .footer {
+        padding-top: 55px;
+    }
+
+    .footer-contenido {
+        width: calc(100% - 44px);
+        grid-template-columns: 1fr;
+        gap: 38px;
+        padding-bottom: 40px;
+    }
+
+    .footer-marca h2 {
+        font-size: 1.8rem;
+    }
+
+    .footer h3 {
+        font-size: 1.25rem;
+        margin-bottom: 17px;
+    }
+
+    .footer-inferior {
+        padding: 22px 16px;
+    }
+
+}
+
 
 /*
 ==============================================

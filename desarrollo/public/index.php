@@ -45,15 +45,23 @@ $contactoEmpresa = require __DIR__ . '/includes/configuracion-contacto.php';
 
     <?php
 
-        if($pagina === 'terrenos'){
+       if ($pagina === 'terrenos') {
 
             require_once "pages/terrenos.php";
 
-        }elseif($pagina == 'detalle-terreno'){
+        } elseif ($pagina === 'detalle-terreno') {
 
             require_once "pages/detalle-terreno.php";
 
-        } else{
+        } elseif ($pagina === 'nosotros') {
+
+            require_once "pages/nosotros.php";
+
+        } elseif ($pagina === 'contacto') {
+
+            require_once "pages/contacto.php";
+
+        } else {
 
             require_once "pages/inicio.php";
 

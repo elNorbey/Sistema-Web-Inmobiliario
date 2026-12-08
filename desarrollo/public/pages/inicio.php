@@ -36,6 +36,39 @@ $sqlDestacados = "
 
 $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
 
+// ==========================================
+// MUNICIPIOS DINÁMICOS PARA INICIO
+// ==========================================
+
+$sqlMunicipiosInicio = "
+    SELECT
+        m.id,
+        m.nombre,
+        d.nombre AS departamento,
+        COUNT(t.id) AS total_publicados
+
+    FROM municipios m
+
+    INNER JOIN departamentos d
+        ON d.id = m.departamento_id
+
+    LEFT JOIN terrenos t
+        ON t.municipio_id = m.id
+        AND t.publicado = 1
+
+    GROUP BY
+        m.id,
+        m.nombre,
+        d.nombre
+
+    ORDER BY
+        d.nombre ASC,
+        m.nombre ASC
+";
+
+$municipiosInicio = $pdo
+    ->query($sqlMunicipiosInicio)
+    ->fetchAll();
 ?>
 
 <section class = "hero">
@@ -55,12 +88,12 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
         </p>
 
         <a href = "#departamentos" class = "hero-button">
-            Explorar departamentos
+            Explorar municipios
         </a>
     </div>
     <!-- Difuminado inferior -->
      <div class = "hero-fade"></div>
-     
+
 </section>
 
 <!-- =======================================
@@ -69,32 +102,130 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
 <section class= "departamentos" id = "departamentos">
     <div class = "container">
         <h2>
-            Explora nuestros departamentos
+            Explora nuestros Municipios
         </h2>
 
         <p>
-            Selecciona el departamento donde deseas encontrar el terreno ideal.
+            Selecciona el municipio donde deseas encontrar el terreno ideal.
         </p>
 
-        <div class = "departamentos-grid">
-            <a href="index.php?pagina=terrenos&departamento=cuilapa" class = "departamento-card">
-                <img src="assets/img/departamentos/Cuilapa.jpg" alt="Cuilapa">
-                <div class = "departamento-info">
-                    <h3>Cuilapa</h3>
-                    <p>Descubre terrenos en Cuilapa, un lugar lleno de oportunidades para construir tu futuro.</p>
-                    <p>12 terrenos disponibles</p>
+        <div class="departamentos-grid">
+
+    <?php if (!empty($municipiosInicio)): ?>
+
+        <?php foreach ($municipiosInicio as $municipioInicio): ?>
+
+            <?php
+
+                $nombreMunicipio = $municipioInicio['nombre'];
+
+                // Preparar nombre del archivo de imagen
+                $nombreArchivo = function_exists('iconv')
+                    ? iconv(
+                        'UTF-8',
+                        'ASCII//TRANSLIT//IGNORE',
+                        $nombreMunicipio
+                    )
+                    : $nombreMunicipio;
+
+                if ($nombreArchivo === false) {
+                    $nombreArchivo = $nombreMunicipio;
+                }
+
+                $nombreArchivo = preg_replace(
+                    '/[^a-zA-Z0-9]/',
+                    '',
+                    $nombreArchivo
+                );
+
+                $nombreArchivo = ucfirst(
+                    strtolower($nombreArchivo)
+                );
+
+                $imagenMunicipio =
+                    'assets/img/departamentos/' .
+                    $nombreArchivo . '.jpg';
+
+                $rutaFisicaImagen =
+                    __DIR__ . '/../' . $imagenMunicipio;
+
+                $totalPublicados =
+                    (int)$municipioInicio['total_publicados'];
+
+            ?>
+
+            <a
+                href="index.php?pagina=terrenos&departamento=<?= rawurlencode(strtolower($nombreMunicipio)) ?>"
+                class="departamento-card"
+            >
+
+                <?php if (is_file($rutaFisicaImagen)): ?>
+
+                    <img
+                        src="<?= htmlspecialchars($imagenMunicipio, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="Terrenos en <?= htmlspecialchars($nombreMunicipio, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                <?php else: ?>
+
+                    <div class="departamento-imagen-placeholder">
+
+                        <span>
+                            <?= htmlspecialchars(
+                                $nombreMunicipio,
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+                        </span>
+
+                    </div>
+
+                <?php endif; ?>
+
+
+                <div class="departamento-info">
+
+                    <h3>
+                        <?= htmlspecialchars(
+                            $nombreMunicipio,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+                    </h3>
+
+                    <p>
+                        Explora los terrenos de
+                        <?= htmlspecialchars(
+                            $nombreMunicipio,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?> y descubre nuevas oportunidades
+                        para tus proyectos.
+                    </p>
+
+                    <p>
+                        <?= $totalPublicados ?>
+
+                        <?= $totalPublicados === 1
+                            ? 'terreno publicado'
+                            : 'terrenos publicados' ?>
+                    </p>
+
                 </div>
+
             </a>
 
-            <a href="index.php?pagina=terrenos&departamento=oratorio" class = "departamento-card">
-                <img src = "assets/img/departamentos/Oratorio.jpg" alt = "Oratorio">
-                <div class = "departamento-info">
-                    <h3>Oratorio</h3>
-                    <p>Explora terrenos en Oratorio, un lugar ideal para tu próximo proyecto de inversión.</p>
-                    <p>8 terrenos disponibles</p>
-                </div>
-            </a>
-        </div>
+        <?php endforeach; ?>
+
+    <?php else: ?>
+
+        <p>
+            Actualmente no tenemos municipios registrados.
+        </p>
+
+    <?php endif; ?>
+
+</div>
     </div>
 </section>
 
@@ -218,9 +349,10 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
                     a tus necesidades.
                 </p>
 
-                <a href = "#" class = "sobre-nosotros-btn">
-                    Conoce mas
+                <a href="index.php?pagina=nosotros" class="sobre-nosotros-btn">
+                    Conoce más
                 </a>
+
             </div>
         </div>
     </div>
@@ -245,7 +377,7 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
                 a tus necesidades y proyectos.
             </p>
         </div>
-        
+
         <div class = "beneficios-grid">
             <div class = "beneficio-card">
 
@@ -300,10 +432,10 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
             </p>
 
             <h2>
-                ¿Listo para encontrar 
+                ¿Listo para encontrar
                 <span>
                     tu terreno ideal?
-                </span> 
+                </span>
             </h2>
 
             <p class = "cta-descripcion">
@@ -312,70 +444,10 @@ $terrenosDestacados = $pdo->query($sqlDestacados)->fetchAll();
                 y necesidades.
             </p>
 
-            <a href = "#" class = "cta-btn">
+            <a href="index.php?pagina=contacto" class="cta-btn">
                 Contáctanos
             </a>
+
         </div>
     </div>
 </section>
-
-<!-- =======================================
-     SECCION PARA LLAMADA A LA ACCION -->
-
-<footer class="footer">
-
-    <div class="container">
-
-        <div class="footer-contenido">
-
-            <!-- Informacion de la empresa -->
-            <div class="footer-empresa">
-
-                <h2>CJINVERSIONES</h2>
-
-                <p>
-                    Encuentra terrenos para construir, invertir
-                    y hacer realidad tus próximos proyectos.
-                </p>
-
-            </div>
-
-
-            <!-- Navegacion -->
-            <div class="footer-navegacion">
-
-                <h3>Explora</h3>
-
-                <a href="index.php?pagina=inicio">Inicio</a>
-                <a href="index.php?pagina=terrenos">Terrenos</a>
-                <a href="#">Nosotros</a>
-                <a href="#">Contacto</a>
-
-            </div>
-
-
-            <!-- Contacto -->
-            <div class="footer-contacto">
-
-                <h3>Contacto</h3>
-
-                <p>Guatemala</p>
-                <p>Teléfono: +502 XXXX-XXXX</p>
-                <p>Correo: contacto@cjinversiones.com</p>
-
-            </div>
-
-        </div>
-
-
-        <div class="footer-inferior">
-
-            <p>
-                © 2026 CJINVERSIONES. Todos los derechos reservados.
-            </p>
-
-        </div>
-
-    </div>
-
-</footer>
