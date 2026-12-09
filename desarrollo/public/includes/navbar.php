@@ -40,6 +40,7 @@ BARRA DE NAVEGACIÓN PRINCIPAL
         <li>
             <a href="index.php?pagina=terrenos">
                 Terrenos
+                
             </a>
         </li>
 
