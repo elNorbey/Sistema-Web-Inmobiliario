@@ -1,7 +1,7 @@
 
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
 // Verificar estado y permisos actuales de la cuenta
 require_once __DIR__ . '/includes/verificar-sesion.php';
@@ -20,7 +20,7 @@ if (empty($_SESSION['logout_csrf'])) {
 // Conexión con MySQL
 require_once __DIR__ . '/../../config/conexion.php';
 
-// Obtener estadísticas de los terrenos
+// Obtener estadísticas de las propiedades
 $sqlEstadisticas = "
     SELECT
         COUNT(*) AS total,
@@ -75,7 +75,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                 <a href="terrenos/index.php" class="admin-menu-item">
                     <span>⌂</span>
-                    Terrenos
+                    Propiedades
                 </a>
 
                 <p class="admin-menu-titulo">SISTEMA</p>
@@ -84,7 +84,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                     <a href="usuarios/index.php" class="admin-menu-item">
                         <span>♙</span>
-                            Usuarios
+                        Usuarios
                     </a>
 
                 <?php endif; ?>
@@ -171,7 +171,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                 <div class="admin-seccion-encabezado">
                     <h2>Resumen de propiedades</h2>
-                    <p>Estado general de los terrenos registrados.</p>
+                    <p>Estado general de las propiedades registradas.</p>
                 </div>
 
 
@@ -181,7 +181,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                         <span class="admin-stat-icono">▦</span>
 
-                        <p>Total de terrenos</p>
+                        <p>Total de propiedades</p>
 
                         <strong>
                             <?= (int)$estadisticas['total'] ?>
@@ -194,7 +194,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                         <span class="admin-stat-icono">✓</span>
 
-                        <p>Publicados</p>
+                        <p>Publicadas</p>
 
                         <strong>
                             <?= (int)$estadisticas['publicados'] ?>
@@ -207,7 +207,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                         <span class="admin-stat-icono">★</span>
 
-                        <p>Destacados</p>
+                        <p>Destacadas</p>
 
                         <strong>
                             <?= (int)$estadisticas['destacados'] ?>
@@ -233,7 +233,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                         <span class="admin-stat-icono">◷</span>
 
-                        <p>Reservados</p>
+                        <p>Reservadas</p>
 
                         <strong>
                             <?= (int)$estadisticas['reservados'] ?>
@@ -246,7 +246,7 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
                         <span class="admin-stat-icono">◆</span>
 
-                        <p>Vendidos</p>
+                        <p>Vendidas</p>
 
                         <strong>
                             <?= (int)$estadisticas['vendidos'] ?>
@@ -258,67 +258,68 @@ $estadisticas = $pdo->query($sqlEstadisticas)->fetch();
 
             </section>
 
+
             <!-- ACCESOS RÁPIDOS -->
-<section class="admin-accesos">
+            <section class="admin-accesos">
 
-    <div class="admin-seccion-encabezado">
-        <h2>Accesos rápidos</h2>
-        <p>Administra las propiedades de CJINVERSIONES.</p>
-    </div>
+                <div class="admin-seccion-encabezado">
+                    <h2>Accesos rápidos</h2>
+                    <p>Administra las propiedades de CJINVERSIONES.</p>
+                </div>
 
-    <div class="admin-accesos-grid">
+                <div class="admin-accesos-grid">
 
-        <article class="admin-acceso-card">
+                    <article class="admin-acceso-card">
 
-            <span>⌂</span>
+                        <span>⌂</span>
 
-            <h3>Gestión de terrenos</h3>
+                        <h3>Gestión de propiedades</h3>
 
-            <p>
-                Consulta, modifica y administra las propiedades registradas.
-            </p>
+                        <p>
+                            Consulta, modifica y administra las propiedades registradas.
+                        </p>
 
-            <a href="terrenos/index.php">
-                Abrir inventario →
-            </a>
+                        <a href="terrenos/index.php">
+                            Abrir inventario →
+                        </a>
 
-        </article>
+                    </article>
 
-        <article class="admin-acceso-card">
+                    <article class="admin-acceso-card">
 
-            <span>＋</span>
+                        <span>＋</span>
 
-            <h3>Registrar terreno</h3>
+                        <h3>Registrar propiedad</h3>
 
-            <p>
-                Registra una nueva propiedad y administra sus fotografías.
-            </p>
+                        <p>
+                            Registra una nueva propiedad y administra sus fotografías.
+                        </p>
 
-            <a href="terrenos/crear.php">
-                Nuevo registro →
-            </a>
+                        <a href="terrenos/crear.php">
+                            Nuevo registro →
+                        </a>
 
-        </article>
+                    </article>
 
-        <article class="admin-acceso-card">
+                    <article class="admin-acceso-card">
 
-            <span>★</span>
+                        <span>★</span>
 
-            <h3>Terrenos destacados</h3>
+                        <h3>Propiedades destacadas</h3>
 
-            <p>
-                Selecciona las propiedades que aparecerán en la página de inicio.
-            </p>
+                        <p>
+                            Selecciona las propiedades que aparecerán en la página de inicio.
+                        </p>
 
-            <a href="terrenos/index.php">
-                Administrar destacados →
-            </a>
+                        <a href="terrenos/index.php">
+                            Administrar destacados →
+                        </a>
 
-        </article>
+                    </article>
 
-    </div>
+                </div>
 
-</section>
+            </section>
 
 
             <footer class="admin-footer">

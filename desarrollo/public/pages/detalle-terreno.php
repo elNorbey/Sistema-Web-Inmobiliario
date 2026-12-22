@@ -13,7 +13,7 @@ $idTerreno = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$idTerreno || $idTerreno < 1) {
     http_response_code(404);
-    exit('Terreno no encontrado');
+    exit('Propiedad no encontrada');
 }
 
 // Consultar el terreno solicitado
@@ -57,7 +57,7 @@ $terreno = $stmtTerreno->fetch();
 
 if (!$terreno) {
     http_response_code(404);
-    exit('Terreno no encontrado');
+    exit('Propiedad no encontrada');
 }
 
     // ==========================================
@@ -107,7 +107,7 @@ $imagenSinFoto = 'data:image/svg+xml,' . rawurlencode(
               font-family="Arial"
               font-size="38"
               fill="#52665b">
-            Fotografia no disponible
+            Fotografía no disponible
         </text>
     </svg>'
 );
@@ -128,6 +128,53 @@ $fotosTerreno = array_column(
     $stmtFotos->fetchAll(),
     'ruta_imagen'
 );
+
+// ==========================================
+// CONSULTAR VIDEO DEL TERRENO
+// ==========================================
+
+$sqlVideo = "
+    SELECT ruta_archivo
+    FROM videos_terreno
+    WHERE terreno_id = :id
+    LIMIT 1
+";
+
+$stmtVideo = $pdo->prepare($sqlVideo);
+$stmtVideo->execute(['id' => $idTerreno]);
+
+$videoTerreno = $stmtVideo->fetchColumn();
+
+// ==========================================
+// CONSTRUIR LISTA MULTIMEDIA DE LA GALERÍA
+// ==========================================
+
+$elementosGaleria = [];
+
+// El video siempre ocupa la primera posición.
+if ($videoTerreno) {
+    $elementosGaleria[] = [
+        'tipo' => 'video',
+        'ruta' => $videoTerreno
+    ];
+}
+
+// Después agregamos las fotografías.
+foreach ($fotosTerreno as $foto) {
+    $elementosGaleria[] = [
+        'tipo' => 'imagen',
+        'ruta' => $foto
+    ];
+}
+
+// Si no hay fotografías ni video, mostramos el reemplazo.
+if (empty($elementosGaleria)) {
+    $elementosGaleria[] = [
+        'tipo' => 'imagen',
+        'ruta' => $imagenSinFoto
+    ];
+}
+
 
 // Si no tiene fotografías, utilizar una imagen de reemplazo
 if (empty($fotosTerreno)) {
@@ -246,7 +293,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
     <div class="detalle-hero-tarjeta">
 
         <span class="detalle-hero-etiqueta">
-            Terreno en venta
+            Propiedad en venta
         </span>
 
         <h1>
@@ -271,7 +318,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
                     <strong>
                         <?= number_format($terreno['area']) ?> m²
                     </strong>
-                    <small>Área del terreno</small>
+                    <small>Área de la propiedad</small>
                 </div>
             </div>
 
@@ -302,7 +349,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
     <div class="detalle-breadcrumb">
         <a href="index.php">⌂ Inicio</a>
         <span>›</span>
-        <a href="index.php?pagina=terrenos">Terrenos</a>
+        <a href="index.php?pagina=terrenos">Propiedades</a>
         <span>›</span>
         <span><?= htmlspecialchars($terreno['nombre']) ?></span>
     </div>
@@ -313,10 +360,10 @@ while ($relacionado = $stmtRelacionados->fetch()) {
     <!-- COLUMNA IZQUIERDA -->
     <div class="detalle-contenido-principal">
 
-    <!-- CARACTERISTICAS DEL TERRENO -->
+    <!-- CARACTERISTICAS DE LA PROPIEDAD -->
     <section class="detalle-informacion" id="caracteristicas-terreno">
 
-        <h2>Características del terreno</h2>
+        <h2>Características de la propiedad</h2>
 
         <div class="detalle-caracteristicas">
 
@@ -354,7 +401,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
 
     </section>
 
-    <!-- DESCRIPCIÓN DEL TERRENO -->
+    <!-- DESCRIPCIÓN DE LA PROPIEDAD -->
     <section class="detalle-descripcion">
 
         <div class="detalle-descripcion-texto">
@@ -408,10 +455,21 @@ while ($relacionado = $stmtRelacionados->fetch()) {
         <div class="detalle-galeria-principal">
 
             <img
-                id="fotoGaleria"
-                src="<?= htmlspecialchars($fotosTerreno[$fotoInicial], ENT_QUOTES, 'UTF-8') ?>"
-                alt="<?= htmlspecialchars($terreno['nombre']) ?>"
-            >
+    id="fotoGaleria"
+    src="<?= htmlspecialchars($fotosTerreno[$fotoInicial], ENT_QUOTES, 'UTF-8') ?>"
+    alt="<?= htmlspecialchars($terreno['nombre']) ?>"
+>
+
+<video
+    id="videoGaleria"
+    controls
+    preload="metadata"
+    playsinline
+    hidden
+>
+    <source id="videoGaleriaSource" src="" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+</video>
 
             <!-- Controles de la galería -->
             <button
@@ -431,7 +489,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
             </button>
 
             <span id="galeriaContador" class="galeria-contador">
-                <?= $fotoInicial + 1 ?> / <?= count($fotosTerreno) ?>
+                1 / <?= count($elementosGaleria) ?>
             </span>
 
         </div>
@@ -488,7 +546,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
 <!-- TARJETA DE CONTACTO -->
 <section class="detalle-sidebar-card detalle-contacto-card">
 
-    <h2>¿Te interesa este terreno?</h2>
+    <h2>¿Te interesa esta propiedad?</h2>
 
     <p>
         Comunícate con nuestro equipo para recibir
@@ -560,7 +618,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
 
         <p>DESCUBRE MÁS OPCIONES</p>
 
-        <h2>Terrenos relacionados</h2>
+        <h2>Propiedades relacionadas</h2>
 
     </div>
 
@@ -569,7 +627,7 @@ while ($relacionado = $stmtRelacionados->fetch()) {
         <?php if (empty($terrenos)): ?>
 
             <p class="terrenos-relacionados-vacio">
-                No hay más terrenos disponibles en este municipio.
+                No hay más propiedades disponibles en este municipio.
             </p>
 
         <?php else: ?>
@@ -648,6 +706,13 @@ while ($relacionado = $stmtRelacionados->fetch()) {
 <script type="application/json" id="datos-fotos-terreno">
 <?= json_encode(
     $fotosTerreno,
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+) ?>
+</script>
+
+<script type="application/json" id="datos-multimedia-terreno">
+<?= json_encode(
+    $elementosGaleria,
     JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
 ) ?>
 </script>

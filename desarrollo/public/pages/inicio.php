@@ -78,13 +78,13 @@ $municipiosInicio = $pdo
 
     <div class = "hero-content">
         <h1>
-            Encuentra el terreno perfecto para construir tu futuro.
+            Encuentra la propiedad perfecta para construir tu futuro.
         </h1>
 
         <p>
-            Descubre terrenos exclusivos en diferentes departamentos de Guatemala.
+            Descubre propiedades exclusivas en diferentes municipios de Santa Rosa.
             Invierte con confianza y encuentra el lugar ideal para tu hogar,
-            negocio o proxima inversion.
+            negocio o próxima inversión.
         </p>
 
         <a href = "#departamentos" class = "hero-button">
@@ -102,11 +102,11 @@ $municipiosInicio = $pdo
 <section class= "departamentos" id = "departamentos">
     <div class = "container">
         <h2>
-            Explora nuestros Municipios
+            Explora nuestros municipios
         </h2>
 
         <p>
-            Selecciona el municipio donde deseas encontrar el terreno ideal.
+            Selecciona el municipio donde deseas encontrar tu propiedad ideal.
         </p>
 
         <div class="departamentos-grid">
@@ -118,6 +118,12 @@ $municipiosInicio = $pdo
             <?php
 
                 $nombreMunicipio = $municipioInicio['nombre'];
+
+                $nombreMunicipioMostrar = mb_convert_case(
+                    mb_strtolower(trim($nombreMunicipio), 'UTF-8'),
+                    MB_CASE_TITLE,
+                    'UTF-8'
+                );
 
                 // Preparar nombre del archivo de imagen
                 $nombreArchivo = function_exists('iconv')
@@ -155,7 +161,7 @@ $municipiosInicio = $pdo
             ?>
 
             <a
-                href="index.php?pagina=terrenos&departamento=<?= rawurlencode(strtolower($nombreMunicipio)) ?>"
+                href="index.php?pagina=terrenos&departamento=<?= rawurlencode(strtolower($nombreMunicipioMostrar)) ?>"
                 class="departamento-card"
             >
 
@@ -163,7 +169,7 @@ $municipiosInicio = $pdo
 
                     <img
                         src="<?= htmlspecialchars($imagenMunicipio, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="Terrenos en <?= htmlspecialchars($nombreMunicipio, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="Propiedades en <?= htmlspecialchars($nombreMunicipioMostrar, ENT_QUOTES, 'UTF-8') ?>"
                     >
 
                 <?php else: ?>
@@ -172,7 +178,7 @@ $municipiosInicio = $pdo
 
                         <span>
                             <?= htmlspecialchars(
-                                $nombreMunicipio,
+                                $nombreMunicipioMostrar,
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>
@@ -187,16 +193,16 @@ $municipiosInicio = $pdo
 
                     <h3>
                         <?= htmlspecialchars(
-                            $nombreMunicipio,
+                            $nombreMunicipioMostrar,
                             ENT_QUOTES,
                             'UTF-8'
                         ) ?>
                     </h3>
 
                     <p>
-                        Explora los terrenos de
+                        Explora las propiedades de
                         <?= htmlspecialchars(
-                            $nombreMunicipio,
+                            $nombreMunicipioMostrar,
                             ENT_QUOTES,
                             'UTF-8'
                         ) ?> y descubre nuevas oportunidades
@@ -207,8 +213,8 @@ $municipiosInicio = $pdo
                         <?= $totalPublicados ?>
 
                         <?= $totalPublicados === 1
-                            ? 'terreno publicado'
-                            : 'terrenos publicados' ?>
+                            ? 'propiedad publicada'
+                            : 'propiedades publicadas' ?>
                     </p>
 
                 </div>
@@ -230,18 +236,18 @@ $municipiosInicio = $pdo
 </section>
 
 <!-- =======================================
-     SECCION PARA TERRENOS DESTACADOS -->
+     SECCION PARA PROPIEDADES DESTACADAS -->
 
 <section class="terrenos-destacados">
 
     <div class="container">
 
         <h2>
-            Terrenos destacados
+            Propiedades destacadas
         </h2>
 
         <p>
-            Conoce algunos de los terrenos disponibles que podriaan ser el lugar perfecto para tu proxima inversion.
+            Conoce algunas de las propiedades disponibles que podrían ser el lugar perfecto para tu próxima inversión.
         </p>
 
         <div class="terrenos-carousel">
@@ -261,7 +267,7 @@ $municipiosInicio = $pdo
 
                             <img
                                 src="<?= htmlspecialchars($imagenDestacada, ENT_QUOTES, 'UTF-8') ?>"
-                                alt="Terreno en <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>"
+                                alt="Propiedad en <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>"
                             >
 
                             <div class="terreno-info">
@@ -271,16 +277,16 @@ $municipiosInicio = $pdo
                                 </h3>
 
                                 <p>
-                                    📍 <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>,
+                                     <?= htmlspecialchars($terrenoDestacado['municipio'], ENT_QUOTES, 'UTF-8') ?>,
                                     <?= htmlspecialchars($terrenoDestacado['departamento'], ENT_QUOTES, 'UTF-8') ?>
                                 </p>
 
                                 <p>
-                                    📐 <?= number_format((float)$terrenoDestacado['area_m2']) ?> m²
+                                     <?= number_format((float)$terrenoDestacado['area_m2']) ?> m²
                                 </p>
 
                                 <p class="precio">
-                                    💰 Q <?= number_format((float)$terrenoDestacado['precio']) ?>
+                                     Q <?= number_format((float)$terrenoDestacado['precio']) ?>
                                 </p>
 
                                 <a href="index.php?pagina=detalle-terreno&id=<?= (int)$terrenoDestacado['id'] ?>">
@@ -296,7 +302,7 @@ $municipiosInicio = $pdo
                 <?php else: ?>
 
                     <p class="terrenos-destacados-vacio">
-                        Actualmente no tenemos terrenos destacados.
+                        Actualmente no tenemos propiedades destacadas.
                         Pronto encontrarás nuevas propiedades aquí.
                     </p>
 
@@ -324,7 +330,7 @@ $municipiosInicio = $pdo
 </section>
 
 <!-- =======================================
-     SECCION PARA INFORMACION DE LA EMPRESA -->
+     SECCION PARA INFORMACIÓN DE LA EMPRESA -->
 
 <section class = "sobre-nosotros">
     <div class = "container">
@@ -343,9 +349,9 @@ $municipiosInicio = $pdo
                 </h2>
 
                 <p>
-                    Facilitamos la busqueda de terrenos en diferentes
-                    ubicaciones de Guatemala, brindando informacion clara
-                    para ayudarte a encontrar una opcion que se adapte
+                    Facilitamos la búsqueda de propiedades en diferentes
+                    ubicaciones de Guatemala, brindando información clara
+                    para ayudarte a encontrar una opción que se adapte
                     a tus necesidades.
                 </p>
 
@@ -369,11 +375,11 @@ $municipiosInicio = $pdo
             </p>
 
             <h2>
-                Una inversion con confianza
+                Una inversión con confianza
             </h2>
 
             <p>
-                Te ayudamos a encontrar terrenos que se adapten
+                Te ayudamos a encontrar propiedades que se adapten
                 a tus necesidades y proyectos.
             </p>
         </div>
@@ -385,10 +391,10 @@ $municipiosInicio = $pdo
                     ✓
                 </div>
 
-                <h3>Asesoria Personalizada</h3>
+                <h3>Asesoría Personalizada</h3>
                 <p>
                     Te acompañamos durante el proceso para ayudarte
-                    a encontrar una opcion adecuada para ti.
+                    a encontrar una opción adecuada para ti.
                 </p>
             </div>
 
@@ -400,7 +406,7 @@ $municipiosInicio = $pdo
 
                 <h3>Ubicaciones Estratégicas</h3>
                 <p>
-                    Encuentra terrenos en diferentes ubicaciones
+                    Encuentra propiedades en diferentes ubicaciones
                     con oportunidades para invertir y construir.
                 </p>
             </div>
@@ -411,10 +417,10 @@ $municipiosInicio = $pdo
                     i
                 </div>
 
-                <h3>Informacion Clara</h3>
+                <h3>Información Clara</h3>
                 <p>
-                    Consulta caracteristicas, medidas y detalles
-                    importantes de cada terreno.
+                    Consulta características, medidas y detalles
+                    importantes de cada propiedad.
                 </p>
             </div>
         </div>
@@ -434,13 +440,13 @@ $municipiosInicio = $pdo
             <h2>
                 ¿Listo para encontrar
                 <span>
-                    tu terreno ideal?
+                    tu propiedad ideal?
                 </span>
             </h2>
 
             <p class = "cta-descripcion">
                 Conoce nuestras opciones disponibles y encuentra
-                el terreno que mejor se adapte a tus proyectos
+                la propiedad que mejor se adapte a tus proyectos
                 y necesidades.
             </p>
 

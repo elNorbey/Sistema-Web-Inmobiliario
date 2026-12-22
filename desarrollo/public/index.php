@@ -415,7 +415,7 @@ if (!track || tarjetas.length === 0 || !btnAnterior || !btnSiguiente) {
 
 
                     contadorResultados.textContent =
-                    `${cantidadVisible} terrenos disponibles`;
+                    `${cantidadVisible} Propiedades disponibles`;
 
                 }
 

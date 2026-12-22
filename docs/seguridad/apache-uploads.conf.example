@@ -1,0 +1,17 @@
+# Agregar estos bloques dentro del VirtualHost de cjinversiones.local.
+# Ajustar la ruta si cambia la ubicación del proyecto.
+
+<Directory "C:/xampp/htdocs/Sistema-Web-Inmobiliario/desarrollo/public/uploads">
+    Options -Indexes
+    AllowOverride None
+    Require all granted
+
+    # Nunca permitir que Apache ejecute ni entregue scripts desde uploads.
+    <FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp)$">
+        Require all denied
+    </FilesMatch>
+</Directory>
+
+# En producción, configurar FFPROBE_BIN con la ruta real de ffprobe.exe.
+# Ejemplo (si FFprobe está instalado en C:/ffmpeg/bin):
+# SetEnv FFPROBE_BIN "C:/ffmpeg/bin/ffprobe.exe"

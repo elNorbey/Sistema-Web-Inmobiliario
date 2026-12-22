@@ -23,7 +23,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
             </span>
 
             <h1>
-                Más que encontrar un terreno,
+                Más que encontrar una propiedad,
                 <span>encuentra nuevas posibilidades.</span>
             </h1>
 
@@ -37,7 +37,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
                 href="index.php?pagina=terrenos"
                 class="nosotros-btn"
             >
-                Explorar terrenos
+                Explorar propiedades
                 <span>→</span>
             </a>
 
@@ -67,7 +67,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
 
                 <p>
                     CJINVERSIONES es una empresa enfocada
-                    en la comercialización de terrenos en Guatemala.
+                    en la comercialización de propiedades en Santa Rosa.
                 </p>
 
                 <p>
@@ -81,7 +81,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
                     Queremos facilitar la exploración de propiedades
                     mediante información organizada que permita
                     conocer las características y posibilidades
-                    de cada terreno.
+                    de cada propiedad.
                 </p>
 
             </div>
@@ -116,7 +116,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
                 </span>
 
                 <h2>
-                    Un terreno puede ser
+                    Una propiedad puede ser
                     <span>el comienzo de algo grande.</span>
                 </h2>
 
@@ -138,7 +138,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
                     <h3>Variedad de opciones</h3>
 
                     <p>
-                        Explora terrenos con diferentes ubicaciones,
+                        Explora propiedades con diferentes ubicaciones,
                         dimensiones y características.
                     </p>
 
@@ -207,7 +207,7 @@ PÁGINA: NOSOTROS - CJINVERSIONES
                     href="index.php?pagina=terrenos"
                     class="nosotros-btn"
                 >
-                    Ver terrenos
+                    Ver propiedades
                 </a>
 
                 <a

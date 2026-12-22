@@ -1,7 +1,7 @@
 
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
 // Verificar estado y permisos actuales de la cuenta
 require_once __DIR__ . '/../includes/verificar-sesion.php';
@@ -15,8 +15,11 @@ if (
     !in_array($_SESSION['admin_rol'] ?? '', ['administrador', 'editor'], true)
 ) {
     http_response_code(403);
-    exit('No tienes permisos para registrar terrenos.');
+    exit('No tienes permisos para registrar propiedades.');
 }
+
+// El rol procede de la sesión verificada en el servidor.
+$esAdministrador = ($_SESSION['admin_rol'] ?? '') === 'administrador';
 
 // ==========================================
 // CONEXIÓN A MYSQL
@@ -203,7 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // ======================================
-    // INSERTAR TERRENO EN MYSQL
+    // INSERTAR PROPIEDAD EN MYSQL
     // ======================================
 
     if (empty($errores)) {
@@ -285,13 +288,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 'estado_comercial' => $form['estado_comercial'],
 
-                'publicado' => isset($_POST['publicado']) ? 1 : 0,
+                // Solo el administrador puede publicar o destacar.
+                'publicado' => ($esAdministrador && isset($_POST['publicado'])) ? 1 : 0,
 
-                'destacado' => isset($_POST['destacado']) ? 1 : 0
+                // Una propiedad destacada siempre debe estar publicada.
+                'destacado' => (
+                    $esAdministrador &&
+                    isset($_POST['publicado']) &&
+                    isset($_POST['destacado'])
+                ) ? 1 : 0
 
             ]);
 
-            // Obtener el ID del terreno recién registrado
+            // Obtener el ID dla propiedad recién registrada
             $idNuevoTerreno = (int)$pdo->lastInsertId();
 
             // Ir directamente a administrar sus fotografías
@@ -300,9 +309,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } catch (PDOException $e) {
 
-            error_log('Error al registrar terreno: ' . $e->getMessage());
+            error_log('Error al registrar propiedad: ' . $e->getMessage());
 
-            $errores[] = 'No fue posible registrar el terreno. Revisa los datos e inténtalo nuevamente.';
+            $errores[] = 'No fue posible registrar la propiedad. Revisa los datos e inténtalo nuevamente.';
 
         }
     }
@@ -320,7 +329,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Registrar terreno | CJINVERSIONES</title>
+    <title>Registrar propiedad | CJINVERSIONES</title>
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
@@ -352,7 +361,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                     GESTIÓN DE PROPIEDADES
                 </p>
 
-                <h1>Registrar terreno</h1>
+                <h1>Registrar propiedad</h1>
             </div>
 
             <div class="admin-usuario">
@@ -376,7 +385,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                 <h2>Información de la propiedad</h2>
 
                 <p>
-                    Completa los datos del terreno que deseas registrar.
+                    Completa los datos de la propiedad que deseas registrar.
                 </p>
 
             </div>
@@ -384,7 +393,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
             <?php if ($registroExitoso): ?>
 
                 <div class="admin-mensaje-exito">
-                    ¡El terreno se registró correctamente!
+                    ¡La propiedad se registró correctamente!
                     Ahora puedes administrar sus fotografías.
                 </div>
 
@@ -424,7 +433,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
 
                         <div class="admin-form-grupo admin-form-completo">
 
-                            <label for="titulo">Nombre del terreno *</label>
+                            <label for="titulo">Nombre de la propiedad *</label>
 
                             <input
                                 type="text"
@@ -432,7 +441,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                                 name="titulo"
                                 maxlength="150"
                                 value="<?= htmlspecialchars($form['titulo'], ENT_QUOTES, 'UTF-8') ?>"
-                                placeholder="Ej. Terreno residencial en Cuilapa"
+                                placeholder="Ej. Propiedad residencial en Cuilapa"
                                 required
                             >
 
@@ -503,7 +512,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                             <div class="admin-form-grupo admin-form-completo">
 
                                 <label>
-                                    Ubicación exacta del terreno
+                                    Ubicación exacta de la propiedad
                                 </label>
 
                                 <p class="admin-mapa-instruccion">
@@ -538,7 +547,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
 
                 <div class="admin-form-seccion">
 
-                    <h3>Características del terreno</h3>
+                    <h3>Características de la propiedad</h3>
 
                     <div class="admin-form-grid">
 
@@ -623,7 +632,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                                 id="descripcion"
                                 name="descripcion"
                                 rows="5"
-                                placeholder="Describe las características y ventajas del terreno..."
+                                placeholder="Describe las características y ventajas de la propiedad..."
                             ><?= htmlspecialchars($form['descripcion'], ENT_QUOTES, 'UTF-8') ?></textarea>
 
                         </div>
@@ -728,39 +737,25 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
 
                         </div>
 
-                        <div class="admin-form-grupo admin-form-completo">
+                        <?php if ($esAdministrador): ?>
+                            <div class="admin-form-grupo admin-form-completo">
+                                <label class="admin-checkbox-opcion">
+                                    <input type="checkbox" name="publicado" value="1"
+                                        <?= isset($_POST['publicado']) ? 'checked' : '' ?>
+                                    >
+                                    <span>Publicar esta propiedad en el catálogo</span>
+                                </label>
 
-                            <label class="admin-checkbox-opcion">
+                                <label class="admin-checkbox-opcion">
+                                    <input type="checkbox" name="destacado" value="1"
+                                        <?= isset($_POST['destacado']) ? 'checked' : '' ?>
+                                    >
+                                    <span>Mostrar esta propiedad en destacados</span>
+                                </label>
 
-                                <input
-                                    type="checkbox"
-                                    name="publicado"
-                                    value="1"
-                                    <?= isset($_POST['publicado']) ? 'checked' : '' ?>
-                                >
-
-                                <span>Publicar este terreno en el catálogo</span>
-
-                            </label>
-
-                            <label class="admin-checkbox-opcion">
-
-                                <input
-                                    type="checkbox"
-                                    name="destacado"
-                                    value="1"
-                                    <?= isset($_POST['destacado']) ? 'checked' : '' ?>
-                                >
-
-                                <span>Mostrar este terreno en destacados</span>
-
-                            </label>
-
-                            <small>
-                                Los terrenos destacados deben estar publicados para aparecer en Inicio.
-                            </small>
-
-                        </div>
+                                <small>Las propiedades destacadas deben estar publicadas para aparecer en Inicio.</small>
+                            </div>
+                        <?php endif; ?>
 
                     </div>
 
@@ -776,7 +771,7 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
                     </a>
 
                     <button type="submit" class="admin-btn-principal">
-                        Guardar terreno
+                        Guardar propiedad
                     </button>
 
                 </div>
@@ -919,7 +914,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mapa.setView(centro, 15);
 
             actualizarEstado(
-                'Municipio localizado. Haz clic en el mapa para seleccionar el terreno.'
+                'Municipio localizado. Haz clic en el mapa para seleccionar la propiedad.'
             );
 
         } else {
@@ -983,7 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mapa.setView(centro, 15);
 
             actualizarEstado(
-                'Municipio localizado. Haz clic en el mapa para seleccionar el terreno.'
+                'Municipio localizado. Haz clic en el mapa para seleccionar la propiedad.'
             );
 
         } else {

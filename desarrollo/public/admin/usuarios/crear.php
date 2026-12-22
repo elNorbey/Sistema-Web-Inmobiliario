@@ -1,7 +1,7 @@
 
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
 // Verificar estado y permisos actuales de la cuenta
 require_once __DIR__ . '/../includes/verificar-sesion.php';
@@ -232,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <a href="../terrenos/index.php" class="admin-menu-item">
                     <span>⌂</span>
-                    Terrenos
+                    Propiedades
                 </a>
 
                 <p class="admin-menu-titulo">SISTEMA</p>
@@ -495,7 +495,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                 <small>
                                     Los administradores pueden gestionar usuarios
-                                    y eliminar terrenos. Los editores pueden
+                                    y eliminar propiedades. Los editores pueden
                                     registrar y modificar propiedades y fotografías.
                                 </small>
 

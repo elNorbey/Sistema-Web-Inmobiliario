@@ -1412,3 +1412,51 @@ body {
 .admin-btn-usuario-estado.activar:hover {
     background: #CDE6D4;
 }
+
+
+/* =========================================
+   VIDEO EN CONTENIDO MULTIMEDIA
+========================================= */
+
+.admin-video-seccion {
+    border-left: 4px solid #C8A14A;
+}
+
+.admin-video-actual {
+    margin: 20px 0;
+    padding: 18px;
+    background: #F3F5F0;
+    border-radius: 12px;
+}
+
+.admin-video-reproductor {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    max-height: 360px;
+    margin-bottom: 15px;
+    background: #111;
+    border-radius: 10px;
+}
+
+.admin-video-informacion {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.admin-video-informacion small {
+    color: #66756B;
+}
+
+@media (max-width: 600px) {
+
+    .admin-video-actual {
+        padding: 12px;
+    }
+
+    .admin-video-reproductor {
+        max-height: 240px;
+    }
+}

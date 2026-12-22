@@ -18,7 +18,7 @@ $contactoEmpresa = $contactoEmpresa
             <h2>CJINVERSIONES</h2>
 
             <p>
-                Encuentra el terreno ideal para tus proyectos.
+                Encuentra la propiedad ideal para tus proyectos.
                 Explora nuestras propiedades y descubre nuevas oportunidades.
             </p>
 
@@ -42,7 +42,7 @@ $contactoEmpresa = $contactoEmpresa
                 </li>
 
                 <li>
-                    <a href="index.php?pagina=terrenos">Terrenos</a>
+                    <a href="index.php?pagina=terrenos">Propiedades</a>
                 </li>
 
                 <li>

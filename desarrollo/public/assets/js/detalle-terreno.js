@@ -1,112 +1,144 @@
 
 /* =========================================
-   CARRUSEL SINCRONIZADO
+   CARRUSEL Y GALERÍA MULTIMEDIA
    CJINVERSIONES
 ========================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Elementos principales
+    // ==========================================
+    // ELEMENTOS PRINCIPALES
+    // ==========================================
+
     const datosFotos = document.getElementById('datos-fotos-terreno');
+    const datosMultimedia = document.getElementById('datos-multimedia-terreno');
+
     const fotoHero = document.getElementById('fotoHero');
     const fotoGaleria = document.getElementById('fotoGaleria');
+
+    const videoGaleria = document.getElementById('videoGaleria');
+    const videoGaleriaSource = document.getElementById('videoGaleriaSource');
+
     const miniaturas = document.getElementById('galeriaMiniaturas');
     const contador = document.getElementById('galeriaContador');
 
-    // =========================================
-// CAMBIO DE COLOR DEL NAVBAR AL DESPLAZARSE
-// =========================================
+    const seccionHero = document.querySelector('.detalle-hero');
+    const seccionGaleria = document.querySelector('.detalle-galeria-principal');
 
-const navbar = document.querySelector('.navbar');
-const hero = document.querySelector('.detalle-hero');
+    // ==========================================
+    // NAVBAR
+    // ==========================================
 
-if (navbar && hero) {
+    const navbar = document.querySelector('.navbar');
 
-    function actualizarNavbar() {
+    if (navbar && seccionHero) {
 
-        const limite =
-            hero.getBoundingClientRect().bottom +
-            window.scrollY -
-            navbar.offsetHeight;
+        function actualizarNavbar() {
 
-        navbar.classList.toggle(
-            'navbar-clara',
-            window.scrollY > limite
-        );
+            const limite =
+                seccionHero.getBoundingClientRect().bottom +
+                window.scrollY -
+                navbar.offsetHeight;
 
-    }
-
-    actualizarNavbar();
-
-    window.addEventListener(
-        'scroll',
-        actualizarNavbar,
-        { passive: true }
-    );
-
-    window.addEventListener('resize', actualizarNavbar);
-
-}
-
-    // Comprobar que estamos en la página de detalle
-    if (!datosFotos || !fotoHero || !fotoGaleria || !miniaturas) {
-        return;
-    }
-
-    // Obtener fotografías enviadas desde PHP
-    let fotos;
-
-    try {
-        fotos = JSON.parse(datosFotos.textContent);
-    } catch (error) {
-        console.error('Error al cargar las fotografías:', error);
-        return;
-    }
-
-    if (!Array.isArray(fotos) || fotos.length === 0) {
-        return;
-    }
-
-    // Estado del carrusel
-    let indiceActual = 0;
-
-    // Obtener la ruta de cada fotografía
-    function obtenerRuta(foto) {
-
-        // Las imágenes de reemplazo utilizan una URL data:
-        if (foto.startsWith('data:image/')) {
-         return foto;
+            navbar.classList.toggle(
+                'navbar-clara',
+                window.scrollY > limite
+            );
         }
 
-        // Conservar las carpetas y codificar cada segmento de la ruta
-        return foto
+        actualizarNavbar();
+
+        window.addEventListener(
+            'scroll',
+            actualizarNavbar,
+            { passive: true }
+        );
+
+        window.addEventListener('resize', actualizarNavbar);
+    }
+
+    // ==========================================
+    // VALIDAR ELEMENTOS
+    // ==========================================
+
+    if (
+        !datosFotos ||
+        !datosMultimedia ||
+        !fotoHero ||
+        !fotoGaleria ||
+        !videoGaleria ||
+        !videoGaleriaSource ||
+        !miniaturas
+    ) {
+        return;
+    }
+
+    // ==========================================
+    // CARGAR DATOS
+    // ==========================================
+
+    let fotos;
+    let elementosGaleria;
+
+    try {
+
+        fotos = JSON.parse(datosFotos.textContent);
+
+        elementosGaleria = JSON.parse(
+            datosMultimedia.textContent
+        );
+
+    } catch (error) {
+
+        console.error('Error al cargar la galería:', error);
+        return;
+    }
+
+    if (
+        !Array.isArray(fotos) ||
+        fotos.length === 0 ||
+        !Array.isArray(elementosGaleria) ||
+        elementosGaleria.length === 0
+    ) {
+        return;
+    }
+
+    // ==========================================
+    // ESTADOS INDEPENDIENTES
+    // ==========================================
+
+    let indiceHero = 0;
+    let indiceGaleria = 0;
+
+    // ==========================================
+    // OBTENER RUTA
+    // ==========================================
+
+    function obtenerRuta(ruta) {
+
+        if (ruta.startsWith('data:image/')) {
+            return ruta;
+        }
+
+        return ruta
             .split('/')
             .map(segmento => encodeURIComponent(segmento))
             .join('/');
     }
 
-    // Cambiar fotografía activa
-    function mostrarFoto(indice) {
+    // ==========================================
+    // CARRUSEL DEL HERO
+    // ==========================================
 
-        indiceActual = (indice + fotos.length) % fotos.length;
+    function mostrarFotoHero(indice) {
 
-        const ruta = obtenerRuta(fotos[indiceActual]);
+        indiceHero = (indice + fotos.length) % fotos.length;
 
-        // Sincronizar Hero y galería
-        fotoHero.src = ruta;
-        fotoGaleria.src = ruta;
-
-        // Actualizar contador
-        if (contador) {
-            contador.textContent =
-                `${indiceActual + 1} / ${fotos.length}`;
-        }
+        fotoHero.src = obtenerRuta(fotos[indiceHero]);
 
         actualizarIndicadores();
-        generarMiniaturas();
     }
 
-    // Actualizar indicadores del Hero
     function actualizarIndicadores() {
 
         const indicadores = document.querySelectorAll(
@@ -117,22 +149,79 @@ if (navbar && hero) {
 
             indicador.classList.toggle(
                 'activo',
-                indice === indiceActual
+                indice === indiceHero
             );
-
         });
     }
 
-    // Generar las cuatro miniaturas siguientes
+    // ==========================================
+    // GALERÍA MULTIMEDIA DE LA PROPIEDAD
+    // ==========================================
+
+    function mostrarElementoGaleria(indice) {
+
+        indiceGaleria = (
+            indice + elementosGaleria.length
+        ) % elementosGaleria.length;
+
+        const elemento = elementosGaleria[indiceGaleria];
+
+        // Detener el video anterior.
+        videoGaleria.pause();
+
+        if (elemento.tipo === 'video') {
+
+            // Mostrar reproductor.
+            fotoGaleria.hidden = true;
+            videoGaleria.hidden = false;
+
+            const nuevaRuta = obtenerRuta(elemento.ruta);
+
+            if (videoGaleriaSource.src !== new URL(
+                nuevaRuta,
+                window.location.href
+            ).href) {
+
+                videoGaleriaSource.src = nuevaRuta;
+                videoGaleria.load();
+            }
+
+        } else {
+
+            // Mostrar fotografía.
+            videoGaleria.hidden = true;
+            fotoGaleria.hidden = false;
+
+            fotoGaleria.src = obtenerRuta(elemento.ruta);
+        }
+
+        // Actualizar contador.
+        if (contador) {
+
+            contador.textContent =
+                `${indiceGaleria + 1} / ${elementosGaleria.length}`;
+        }
+
+        generarMiniaturas();
+    }
+
+    // ==========================================
+    // GENERAR MINIATURAS
+    // ==========================================
+
     function generarMiniaturas() {
 
         miniaturas.innerHTML = '';
 
         for (let posicion = 1; posicion <= 4; posicion++) {
 
-            const indiceFoto = (indiceActual + posicion) % fotos.length;
+            const indiceElemento = (
+                indiceGaleria + posicion
+            ) % elementosGaleria.length;
 
-            if (posicion < fotos.length) {
+            if (posicion < elementosGaleria.length) {
+
+                const elemento = elementosGaleria[indiceElemento];
 
                 const boton = document.createElement('button');
 
@@ -141,18 +230,44 @@ if (navbar && hero) {
 
                 boton.setAttribute(
                     'aria-label',
-                    `Ver fotografía ${indiceFoto + 1}`
+                    elemento.tipo === 'video'
+                        ? 'Reproducir video de la propiedad'
+                        : `Ver fotografía ${indiceElemento + 1} de la propiedad`
                 );
 
-                const imagen = document.createElement('img');
+                if (elemento.tipo === 'video') {
 
-                imagen.src = obtenerRuta(fotos[indiceFoto]);
-                imagen.alt = `Fotografía ${indiceFoto + 1}`;
+                    const contenedor = document.createElement('div');
 
-                boton.appendChild(imagen);
+                    contenedor.className = 'miniatura-video';
+
+                    const icono = document.createElement('span');
+
+                    icono.textContent = '▶';
+                    icono.setAttribute('aria-hidden', 'true');
+
+                    const texto = document.createElement('small');
+
+                    texto.textContent = 'VIDEO';
+
+                    contenedor.appendChild(icono);
+                    contenedor.appendChild(texto);
+
+                    boton.appendChild(contenedor);
+
+                } else {
+
+                    const imagen = document.createElement('img');
+
+                    imagen.src = obtenerRuta(elemento.ruta);
+                    imagen.alt = `Fotografía ${indiceElemento + 1} de la propiedad`;
+
+                    boton.appendChild(imagen);
+                }
 
                 boton.addEventListener('click', () => {
-                    mostrarFoto(indiceFoto);
+
+                    mostrarElementoGaleria(indiceElemento);
                 });
 
                 miniaturas.appendChild(boton);
@@ -169,40 +284,67 @@ if (navbar && hero) {
                 `;
 
                 miniaturas.appendChild(espacio);
-
             }
         }
     }
 
-    // Conectar todas las flechas
-    document.querySelectorAll('.carrusel-flecha').forEach(boton => {
+    // ==========================================
+    // CONTROLES DEL HERO
+    // ==========================================
 
-        boton.addEventListener('click', () => {
+    if (seccionHero) {
 
-            if (boton.dataset.accion === 'siguiente') {
-                mostrarFoto(indiceActual + 1);
-            }
+        seccionHero.querySelectorAll('.carrusel-flecha').forEach(boton => {
 
-            if (boton.dataset.accion === 'anterior') {
-                mostrarFoto(indiceActual - 1);
-            }
+            boton.addEventListener('click', () => {
 
+                if (boton.dataset.accion === 'siguiente') {
+                    mostrarFotoHero(indiceHero + 1);
+                }
+
+                if (boton.dataset.accion === 'anterior') {
+                    mostrarFotoHero(indiceHero - 1);
+                }
+            });
         });
 
-    });
+        seccionHero.querySelectorAll('.carrusel-indicador').forEach(boton => {
 
-    // Conectar los indicadores
-    document.querySelectorAll('.carrusel-indicador').forEach(boton => {
+            boton.addEventListener('click', () => {
 
-        boton.addEventListener('click', () => {
-
-            mostrarFoto(Number(boton.dataset.fotoIndice));
-
+                mostrarFotoHero(
+                    Number(boton.dataset.fotoIndice)
+                );
+            });
         });
+    }
 
-    });
+    // ==========================================
+    // CONTROLES DE LA GALERÍA
+    // ==========================================
 
-    // Inicializar carrusel
-    mostrarFoto(0);
+    if (seccionGaleria) {
+
+        seccionGaleria.querySelectorAll('.carrusel-flecha').forEach(boton => {
+
+            boton.addEventListener('click', () => {
+
+                if (boton.dataset.accion === 'siguiente') {
+                    mostrarElementoGaleria(indiceGaleria + 1);
+                }
+
+                if (boton.dataset.accion === 'anterior') {
+                    mostrarElementoGaleria(indiceGaleria - 1);
+                }
+            });
+        });
+    }
+
+    // ==========================================
+    // INICIALIZAR
+    // ==========================================
+
+    mostrarFotoHero(0);
+    mostrarElementoGaleria(0);
 
 });

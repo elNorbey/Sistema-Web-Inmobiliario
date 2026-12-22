@@ -1,3 +1,4 @@
+
 <?php
 /*
 =================================================
@@ -31,7 +32,7 @@ $contactoEmpresa = $contactoEmpresa
             </h1>
 
             <p>
-                ¿Te interesa alguno de nuestros terrenos?
+                ¿Te interesa alguna de nuestras propiedades?
                 ¿Tienes alguna consulta? Estamos aquí para
                 ayudarte a encontrar una opción adecuada.
             </p>
@@ -268,8 +269,8 @@ $contactoEmpresa = $contactoEmpresa
                                     Selecciona una opción
                                 </option>
 
-                                <option value="Información sobre terrenos">
-                                    Información sobre terrenos
+                                <option value="Información sobre propiedades">
+                                    Información sobre propiedades
                                 </option>
 
                                 <option value="Precios y disponibilidad">

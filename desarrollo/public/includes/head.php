@@ -1,3 +1,4 @@
+
 <?php
 /*
 ===========================================================
@@ -19,58 +20,59 @@ Este archivo sera reutilizado por todas las paginas del sitio
 ?>
 
 <head>
-    <!--Codificacion de caracteres-->
+
+    <!-- Codificacion de caracteres -->
     <meta charset="UTF-8">
 
     <!-- Adaptacion para dispositivos moviles -->
-     <meta name ="viewport"
-        content = "width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <!-- Descripcion para buscadores (SEO) -->
-     <meta name = "description"
-        content = "Venta de terrenos en diferentes departamentos de Guatemala.">
+    <meta name="description"
+          content="Descubre propiedades en venta en diferentes ubicaciones de Guatemala. Encuentra opciones para invertir, construir y desarrollar tus proyectos.">
 
     <!-- Palabras clave -->
-     <meta name = "keywords"
-         content = "Terrenos, Guatemala, Venta, Inmobiliaria">
-    
+    <meta name="keywords"
+          content="Propiedades, Guatemala, Venta, Inmobiliaria, Inversion inmobiliaria">
+
     <!-- Autor del sitio web -->
-     <meta name = "author"
-         content = " Inge. Norbey Castillo">
+    <meta name="author"
+          content="Inge. Norbey Castillo">
 
     <!-- Titulo -->
-     <title>CJINVERSIONES - Sistema Inmobiliario</title>
+    <title>CJINVERSIONES - Propiedades en Guatemala</title>
 
     <!-- Google Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Hojas de estilo -->
-        <link rel="stylesheet" href="assets/css/variables.css">
-        <link rel="stylesheet" href="assets/css/navbar.css">
-        <link rel="stylesheet" href="assets/css/hero.css">
-        <link rel="stylesheet" href="assets/css/animations.css">
-        <link rel="stylesheet" href="assets/css/style.css">
-        <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/navbar.css">
+    <link rel="stylesheet" href="assets/css/hero.css">
+    <link rel="stylesheet" href="assets/css/animations.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
 
-        <?php if (($_GET['pagina'] ?? 'inicio') === 'detalle-terreno'): ?>
+    <?php if (($_GET['pagina'] ?? 'inicio') === 'detalle-terreno'): ?>
 
-            <link rel="stylesheet" href="assets/css/detalle-terreno.css">
+        <link rel="stylesheet" href="assets/css/detalle-terreno.css">
 
-        <?php endif; ?>
+    <?php endif; ?>
 
-        <?php if (($_GET['pagina'] ?? 'inicio') === 'nosotros'): ?>
+    <?php if (($_GET['pagina'] ?? 'inicio') === 'nosotros'): ?>
 
-            <link rel="stylesheet" href="assets/css/nosotros.css">
+        <link rel="stylesheet" href="assets/css/nosotros.css">
 
-        <?php endif; ?>
+    <?php endif; ?>
 
-        <?php if (($_GET['pagina'] ?? 'inicio') === 'contacto'): ?>
+    <?php if (($_GET['pagina'] ?? 'inicio') === 'contacto'): ?>
 
-            <link rel="stylesheet" href="assets/css/contacto.css">
+        <link rel="stylesheet" href="assets/css/contacto.css">
 
-        <?php endif; ?>
+    <?php endif; ?>
 
 </head>

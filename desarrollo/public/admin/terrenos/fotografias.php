@@ -1,7 +1,7 @@
 
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
 // Verificar estado y permisos actuales de la cuenta
 require_once __DIR__ . '/../includes/verificar-sesion.php';
@@ -23,23 +23,45 @@ if (
 // ==========================================
 
 require_once __DIR__ . '/../../../config/conexion.php';
+require_once __DIR__ . '/../../../config/validar-video.php';
 
 $idTerreno = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$idTerreno || $idTerreno < 1) {
     http_response_code(404);
-    exit('Terreno no encontrado.');
+    exit('Propiedad no encontrada.');
 }
 
-// Directorio físico para almacenar fotografías
+// Directorio físico para almacenar fotografías de propiedades
 $directorioUploads =
     dirname(__DIR__, 2) .
     DIRECTORY_SEPARATOR . 'uploads' .
     DIRECTORY_SEPARATOR . 'terrenos';
 
 // Límite de carga
-$maximoFotos = 10;
-$maximoPeso = 5 * 1024 * 1024;
+$maximoFotos = 20;
+$maximoPeso = 20 * 1024 * 1024;
+
+
+// ==========================================
+// CONFIGURACIÓN DE VIDEOS
+// ==========================================
+
+// Directorio físico de videos.
+$directorioVideos =
+    dirname(__DIR__, 2) .
+    DIRECTORY_SEPARATOR . 'uploads' .
+    DIRECTORY_SEPARATOR . 'videos';
+
+// Ruta pública de los videos.
+$rutaPublicaVideos = 'uploads/videos/';
+
+// Límite de videos por propiedad.
+$maximoVideos = 1;
+
+// Tamaño máximo: 200 MB.
+$maximoPesoVideo = 200 * 1024 * 1024;
+
 
 // Formatos permitidos
 $formatosPermitidos = [
@@ -47,6 +69,176 @@ $formatosPermitidos = [
     'image/png'  => 'png',
     'image/webp' => 'webp'
 ];
+
+
+/**
+ * Redimensiona y convierte una fotografía a WebP.
+ */
+function optimizarFotografiaWebp(
+    string $origen,
+    string $mime,
+    string $destino,
+    int $dimensionMaxima = 2000,
+    int $calidad = 82
+): bool {
+
+    if (!function_exists('imagewebp')) {
+        throw new RuntimeException('La extensión GD no permite generar imágenes WebP.');
+    }
+
+    switch ($mime) {
+        case 'image/jpeg':
+            $imagenOriginal = @imagecreatefromjpeg($origen);
+            break;
+
+        case 'image/png':
+            $imagenOriginal = @imagecreatefrompng($origen);
+            break;
+
+        case 'image/webp':
+            $imagenOriginal = @imagecreatefromwebp($origen);
+            break;
+
+        default:
+            throw new RuntimeException('Formato de imagen no compatible.');
+    }
+
+    if (!$imagenOriginal) {
+        throw new RuntimeException('No fue posible procesar una fotografía.');
+    }
+
+    $imagenOptimizada = null;
+
+    try {
+
+        $anchoOriginal = imagesx($imagenOriginal);
+        $altoOriginal = imagesy($imagenOriginal);
+
+        // Evitar imágenes con dimensiones excesivas.
+        if (
+            $anchoOriginal <= 0 ||
+            $altoOriginal <= 0 ||
+            ($anchoOriginal * $altoOriginal) > 20000000
+        ) {
+            throw new RuntimeException(
+                'Una fotografía tiene dimensiones demasiado grandes.'
+            );
+        }
+
+        // Calcular dimensiones sin deformar la imagen.
+        $factor = min(
+            1,
+            $dimensionMaxima / max($anchoOriginal, $altoOriginal)
+        );
+
+        $anchoNuevo = max(1, (int) round($anchoOriginal * $factor));
+        $altoNuevo = max(1, (int) round($altoOriginal * $factor));
+
+        $imagenOptimizada = imagecreatetruecolor(
+            $anchoNuevo,
+            $altoNuevo
+        );
+
+        if (!$imagenOptimizada) {
+            throw new RuntimeException('No se pudo crear la imagen optimizada.');
+        }
+
+        // Conservar transparencia en PNG y WebP.
+        imagealphablending($imagenOptimizada, false);
+        imagesavealpha($imagenOptimizada, true);
+
+        $transparente = imagecolorallocatealpha(
+            $imagenOptimizada,
+            0,
+            0,
+            0,
+            127
+        );
+
+        imagefill($imagenOptimizada, 0, 0, $transparente);
+
+        imagecopyresampled(
+            $imagenOptimizada,
+            $imagenOriginal,
+            0,
+            0,
+            0,
+            0,
+            $anchoNuevo,
+            $altoNuevo,
+            $anchoOriginal,
+            $altoOriginal
+        );
+
+        return imagewebp(
+            $imagenOptimizada,
+            $destino,
+            $calidad
+        );
+
+    } finally {
+
+        imagedestroy($imagenOriginal);
+
+        if ($imagenOptimizada !== null) {
+            imagedestroy($imagenOptimizada);
+        }
+    }
+}
+
+
+/**
+ * Elimina un video únicamente si pertenece
+ * al directorio autorizado de videos.
+ */
+function eliminarArchivoVideo(
+    string $directorio,
+    string $rutaRelativa
+): void {
+
+    // Solo aceptar rutas relativas del directorio público esperado.
+    if (!preg_match(
+        '~^uploads/videos/([a-f0-9]{48}\\.mp4)$~D',
+        str_replace('\\\\', '/', $rutaRelativa),
+        $coincidencias
+    )) {
+        return;
+    }
+
+    $baseReal = realpath($directorio);
+
+    if ($baseReal === false) {
+        return;
+    }
+
+    $nombreArchivo = $coincidencias[1];
+
+    $rutaReal = realpath(
+        $directorio . DIRECTORY_SEPARATOR . $nombreArchivo
+    );
+
+    if ($rutaReal === false || !is_file($rutaReal)) {
+        return;
+    }
+
+    // Comparación normalizada para funcionar también en Windows.
+    $baseNormalizada = strtolower(
+        rtrim(str_replace('\\\\', '/', $baseReal), '/') . '/'
+    );
+
+    $archivoNormalizado = strtolower(
+        str_replace('\\\\', '/', $rutaReal)
+    );
+
+    if (!str_starts_with($archivoNormalizado, $baseNormalizada)) {
+        return;
+    }
+
+    if (!unlink($rutaReal)) {
+        error_log('No se pudo eliminar el video: ' . $rutaReal);
+    }
+}
+
 
 // Token CSRF
 if (empty($_SESSION['fotografias_csrf'])) {
@@ -57,7 +249,7 @@ $errores = [];
 $mensajeExito = '';
 
 // ==========================================
-// CONSULTAR TERRENO
+// CONSULTAR PROPIEDAD
 // ==========================================
 
 $sqlTerreno = "
@@ -91,7 +283,7 @@ $terreno = $stmtTerreno->fetch();
 
 if (!$terreno) {
     http_response_code(404);
-    exit('Terreno no encontrado.');
+    exit('Propiedad no encontrada.');
 }
 
 // ==========================================
@@ -113,8 +305,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $accion = $_POST['accion'] ?? '';
 
+        // Solo el administrador puede publicar propiedades.
+        if (
+            $accion === 'publicar' &&
+            ($_SESSION['admin_rol'] ?? '') !== 'administrador'
+        ) {
+            http_response_code(403);
+            exit('No tienes permisos para publicar esta propiedad.');
+        }
+
         // ==================================
-        // ESTABLECER PORTADA
+        // ESTABLECER FOTOGRAFÍA PRINCIPAL
         // ==================================
 
         if ($accion === 'portada') {
@@ -150,12 +351,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!$consultaFoto->fetch()) {
 
                         throw new RuntimeException(
-                            'La fotografía no pertenece a este terreno.'
+                            'La fotografía no pertenece a esta propiedad.'
                         );
 
                     }
 
-                    // Quitar portada anterior
+                    // Quitar fotografía principal anterior
                     $quitarPortada = $pdo->prepare("
                         UPDATE fotos_terreno
                         SET es_portada = 0
@@ -166,7 +367,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'terreno_id' => $idTerreno
                     ]);
 
-                    // Asignar nueva portada
+                    // Asignar nueva fotografía principal
                     $asignarPortada = $pdo->prepare("
                         UPDATE fotos_terreno
                         SET es_portada = 1
@@ -305,6 +506,285 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+
+// ==================================
+// SUBIR O REEMPLAZAR VIDEO DE LA PROPIEDAD
+// ==================================
+
+elseif ($accion === 'subir_video') {
+
+    if (!is_dir($directorioVideos)) {
+
+        $errores[] = 'No se encontró la carpeta de videos.';
+
+    } elseif (!is_writable($directorioVideos)) {
+
+        $errores[] = 'La carpeta de videos no tiene permisos de escritura.';
+
+    } elseif (
+        !isset($_FILES['video']) ||
+        !is_array($_FILES['video'])
+    ) {
+
+        $errores[] = 'Selecciona un video.';
+
+    } else {
+
+        $archivo = $_FILES['video'];
+
+        if ($archivo['error'] !== UPLOAD_ERR_OK) {
+
+            $errores[] = 'Ocurrió un error al recibir el video.';
+
+        } elseif (
+            !is_uploaded_file($archivo['tmp_name']) ||
+            $archivo['size'] <= 0 ||
+            $archivo['size'] > $maximoPesoVideo
+        ) {
+
+            $errores[] = 'El video supera los 200 MB o no es válido.';
+
+        } else {
+
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($archivo['tmp_name']);
+
+            $errorValidacion = null;
+
+            if ($mime !== 'video/mp4') {
+
+                $errores[] = 'El archivo debe ser un video MP4 válido.';
+
+            } elseif (
+                !validarVideoMp4ConFFprobe(
+                    $archivo['tmp_name'],
+                    $errorValidacion
+                )
+            ) {
+
+                // No mostrar detalles internos de FFprobe al usuario.
+                error_log(
+                    'Validación MP4 rechazada: ' .
+                    ($errorValidacion ?? 'motivo no especificado')
+                );
+
+                $errores[] = 'El video no es un MP4 válido o no contiene una pista de video.';
+
+            } else {
+
+                $nombreArchivo =
+                    bin2hex(random_bytes(24)) . '.mp4';
+
+                $destino =
+                    $directorioVideos .
+                    DIRECTORY_SEPARATOR .
+                    $nombreArchivo;
+
+                $rutaBD =
+                    $rutaPublicaVideos . $nombreArchivo;
+
+                if (!move_uploaded_file($archivo['tmp_name'], $destino)) {
+
+                    $errores[] = 'No fue posible guardar el video.';
+
+                } else {
+
+                    $videoAnterior = null;
+
+                    try {
+
+                        $pdo->beginTransaction();
+
+                        // Bloquear la propiedad durante la operación.
+                        $bloqueo = $pdo->prepare("
+                            SELECT id
+                            FROM terrenos
+                            WHERE id = :id
+                            FOR UPDATE
+                        ");
+
+                        $bloqueo->execute([
+                            'id' => $idTerreno
+                        ]);
+
+                        if (!$bloqueo->fetch()) {
+                            throw new RuntimeException('La propiedad ya no existe.');
+                        }
+
+                        // Consultar video existente.
+                        $consultaVideo = $pdo->prepare("
+                            SELECT id, ruta_archivo
+                            FROM videos_terreno
+                            WHERE terreno_id = :id
+                            LIMIT 1
+                            FOR UPDATE
+                        ");
+
+                        $consultaVideo->execute([
+                            'id' => $idTerreno
+                        ]);
+
+                        $videoAnterior = $consultaVideo->fetch();
+
+                        if ($videoAnterior) {
+
+                            // Reemplazar video.
+                            $actualizar = $pdo->prepare("
+                                UPDATE videos_terreno
+                                SET
+                                    nombre_archivo = :nombre,
+                                    ruta_archivo = :ruta,
+                                    tipo_mime = :mime,
+                                    peso_bytes = :peso
+                                WHERE id = :id
+                            ");
+
+                            $actualizar->execute([
+                                'nombre' => $nombreArchivo,
+                                'ruta' => $rutaBD,
+                                'mime' => 'video/mp4',
+                                'peso' => $archivo['size'],
+                                'id' => $videoAnterior['id']
+                            ]);
+
+                        } else {
+
+                            // Registrar primer video.
+                            $insertar = $pdo->prepare("
+                                INSERT INTO videos_terreno (
+                                    terreno_id,
+                                    nombre_archivo,
+                                    ruta_archivo,
+                                    tipo_mime,
+                                    peso_bytes
+                                ) VALUES (
+                                    :terreno_id,
+                                    :nombre,
+                                    :ruta,
+                                    :mime,
+                                    :peso
+                                )
+                            ");
+
+                            $insertar->execute([
+                                'terreno_id' => $idTerreno,
+                                'nombre' => $nombreArchivo,
+                                'ruta' => $rutaBD,
+                                'mime' => 'video/mp4',
+                                'peso' => $archivo['size']
+                            ]);
+                        }
+
+                        $pdo->commit();
+
+                        // Eliminar video anterior después del commit.
+                        if ($videoAnterior) {
+                            eliminarArchivoVideo(
+                                $directorioVideos,
+                                $videoAnterior['ruta_archivo']
+                            );
+                        }
+
+                        header(
+                            'Location: fotografias.php?id=' .
+                            $idTerreno . '&estado=video_guardado'
+                        );
+
+                        exit;
+
+                    } catch (Throwable $e) {
+
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
+
+                        if (is_file($destino)) {
+                            unlink($destino);
+                        }
+
+                        error_log(
+                            'Error al guardar video: ' . $e->getMessage()
+                        );
+
+                        $errores[] = 'No fue posible guardar el video.';
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ==========================================
+// ELIMINAR VIDEO DE LA PROPIEDAD
+// ==========================================
+
+elseif ($accion === 'eliminar_video') {
+
+    try {
+
+        $pdo->beginTransaction();
+
+        $consultaVideo = $pdo->prepare("
+            SELECT id, ruta_archivo
+            FROM videos_terreno
+            WHERE terreno_id = :id
+            LIMIT 1
+            FOR UPDATE
+        ");
+
+        $consultaVideo->execute([
+            'id' => $idTerreno
+        ]);
+
+        $videoEliminar = $consultaVideo->fetch();
+
+        if (!$videoEliminar) {
+
+            $pdo->rollBack();
+
+            $errores[] = 'Esta propiedad no tiene un video registrado.';
+
+        } else {
+
+            $eliminar = $pdo->prepare("
+                DELETE FROM videos_terreno
+                WHERE id = :id
+            ");
+
+            $eliminar->execute([
+                'id' => $videoEliminar['id']
+            ]);
+
+            $pdo->commit();
+
+            eliminarArchivoVideo(
+                $directorioVideos,
+                $videoEliminar['ruta_archivo']
+            );
+
+            header(
+                'Location: fotografias.php?id=' .
+                $idTerreno . '&estado=video_eliminado'
+            );
+
+            exit;
+        }
+
+    } catch (Throwable $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log(
+            'Error al eliminar video: ' . $e->getMessage()
+        );
+
+        $errores[] = 'No fue posible eliminar el video.';
+    }
+}
+
+
         // ==================================
         // SUBIR FOTOGRAFÍAS
         // ==================================
@@ -328,15 +808,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } else {
 
-                $archivos = $_FILES['fotografias'];
+                
+$archivos = $_FILES['fotografias'];
 
-                $cantidad = count($archivos['name']);
+$cantidad = count($archivos['name']);
 
-                $archivosValidos = [];
+$archivosValidos = [];
+
+// Detectar si PHP descartó archivos por superar su límite.
+if (
+    $cantidad >= (int) ini_get('max_file_uploads') &&
+    (int) ini_get('max_file_uploads') < $maximoFotos
+) {
+    $errores[] = 'PHP alcanzó su límite de archivos por solicitud. Revisa max_file_uploads.';
+}
+
 
                 if ($cantidad > $maximoFotos) {
 
-                    $errores[] = 'Puedes subir un máximo de 10 fotografías por operación.';
+                    $errores[] = 'Puedes subir un máximo de 20 fotografías por operación.';
 
                 } else {
 
@@ -367,7 +857,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $peso > $maximoPeso
                         ) {
 
-                            $errores[] = 'Una fotografía supera el límite de 5 MB o no es válida.';
+                            $errores[] = 'Una fotografía supera el límite de 20 MB o no es válida.';
                             continue;
 
                         }
@@ -396,7 +886,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $archivosValidos[] = [
                             'temporal' => $archivoTemporal,
-                            'extension' => $formatosPermitidos[$tipoMime]
+                            'mime' => $tipoMime,
                         ];
                     }
 
@@ -454,33 +944,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             foreach ($archivosValidos as $archivo) {
 
-                                $nombreArchivo =
-                                    bin2hex(random_bytes(16)) .
-                                    '.' . $archivo['extension'];
+                                
+$nombreArchivo =
+    bin2hex(random_bytes(16)) . '.webp';
 
-                                $destino =
-                                    $directorioUploads .
-                                    DIRECTORY_SEPARATOR .
-                                    $nombreArchivo;
+$destino =
+    $directorioUploads .
+    DIRECTORY_SEPARATOR .
+    $nombreArchivo;
 
-                                if (!move_uploaded_file(
-                                    $archivo['temporal'],
-                                    $destino
-                                )) {
+// Convertir y guardar directamente en WebP.
+if (!optimizarFotografiaWebp(
+    $archivo['temporal'],
+    $archivo['mime'],
+    $destino
+)) {
+    throw new RuntimeException(
+        'No se pudo optimizar una fotografía.'
+    );
+}
 
-                                    throw new RuntimeException(
-                                        'No se pudo guardar una fotografía.'
-                                    );
+$archivosMovidos[] = $destino;
 
-                                }
+$rutaRelativa =
+    'uploads/terrenos/' .
+    $nombreArchivo;
 
-                                $archivosMovidos[] = $destino;
-
-                                $rutaRelativa =
-                                    'uploads/terrenos/' .
-                                    $nombreArchivo;
-
-                                // La primera fotografía será portada
+                                // La primera fotografía será la principal
                                 // si todavía no existe una.
                                 $esPortada = (
                                     !$tienePortada && $orden ===
@@ -490,7 +980,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $insertarFoto->execute([
                                     'terreno_id' => $idTerreno,
                                     'ruta' => $rutaRelativa,
-                                    'texto' => 'Fotografía del terreno ' . $terreno['titulo'],
+                                    'texto' => 'Fotografía de la propiedad ' . $terreno['titulo'],
                                     'orden' => $orden,
                                     'portada' => $esPortada
                                 ]);
@@ -538,7 +1028,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // ==================================
-// FINALIZAR Y PUBLICAR TERRENO
+// FINALIZAR Y PUBLICAR PROPIEDAD
 // ==================================
 
 elseif ($accion === 'publicar') {
@@ -596,7 +1086,7 @@ elseif ($accion === 'publicar') {
             'terreno_id' => $idTerreno
         ]);
 
-        // Publicar el terreno
+        // Publicar la propiedad
         $publicar = $pdo->prepare("
             UPDATE terrenos
             SET publicado = 1
@@ -623,12 +1113,12 @@ elseif ($accion === 'publicar') {
         }
 
         error_log(
-            'Error al publicar terreno: ' . $e->getMessage()
+            'Error al publicar propiedad: ' . $e->getMessage()
         );
 
         $errores[] = $e instanceof RuntimeException
             ? $e->getMessage()
-            : 'No fue posible publicar el terreno. Intenta nuevamente.';
+            : 'No fue posible publicar la propiedad. Intenta nuevamente.';
     }
 }
 
@@ -648,16 +1138,18 @@ if (isset($_GET['estado'])) {
 
     $mensajes = [
         'subidas' => 'Las fotografías se guardaron correctamente.',
-        'portada' => 'La fotografía de portada se actualizó correctamente.',
+        'portada' => 'La fotografía principal se actualizó correctamente.',
         'eliminada' => 'La fotografía se eliminó correctamente.',
-        'publicado' => 'El terreno se publicó correctamente.'
+        'publicado' => 'La propiedad se publicó correctamente.',
+        'video_guardado' => 'El video se guardó correctamente.',
+        'video_eliminado' => 'El video se eliminó correctamente.'
     ];
 
     $mensajeExito = $mensajes[$_GET['estado']] ?? '';
 }
 
 // ==========================================
-// CONSULTAR GALERÍA
+// CONSULTAR GALERÍA DE LA PROPIEDAD
 // ==========================================
 
 $sqlFotos = "
@@ -680,6 +1172,25 @@ $stmtFotos->execute([
 
 $fotografias = $stmtFotos->fetchAll();
 
+
+// ==========================================
+// CONSULTAR VIDEO DE LA PROPIEDAD
+// ==========================================
+
+$stmtVideo = $pdo->prepare("
+    SELECT *
+    FROM videos_terreno
+    WHERE terreno_id = :id
+    LIMIT 1
+");
+
+$stmtVideo->execute([
+    'id' => $idTerreno
+]);
+
+$videoTerreno = $stmtVideo->fetch(PDO::FETCH_ASSOC);
+
+
 ?>
 
 <!DOCTYPE html>
@@ -690,7 +1201,7 @@ $fotografias = $stmtFotos->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Fotografías | CJINVERSIONES</title>
+    <title>Fotografías de la propiedad | CJINVERSIONES</title>
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
@@ -708,7 +1219,7 @@ $fotografias = $stmtFotos->fetchAll();
                     GESTIÓN DE PROPIEDADES
                 </p>
 
-                <h1>Fotografías del terreno</h1>
+                <h1>Fotografías de la propiedad</h1>
 
             </div>
 
@@ -719,7 +1230,7 @@ $fotografias = $stmtFotos->fetchAll();
         </header>
 
 
-        <!-- INFORMACIÓN DEL TERRENO -->
+        <!-- INFORMACIÓN DE LA PROPIEDAD -->
 
         <section class="admin-formulario-contenedor">
 
@@ -821,7 +1332,7 @@ $fotografias = $stmtFotos->fetchAll();
 
                         <small>
                             Formatos permitidos: JPG, PNG y WEBP.
-                            Máximo 5 MB por imagen y 10 imágenes por operación.
+                            Máximo 20 MB por imagen y 20 imágenes por operación.
                         </small>
 
                     </div>
@@ -840,6 +1351,165 @@ $fotografias = $stmtFotos->fetchAll();
                 </form>
 
             </section>
+
+
+<!-- ==========================================
+     VIDEO DEL TERRENO
+========================================== -->
+
+<section class="admin-form-seccion admin-video-seccion">
+
+    <h3>Video de la propiedad</h3>
+
+    <p>
+        Agrega un recorrido audiovisual para complementar
+        las fotografías de esta propiedad.
+    </p>
+
+    <?php if ($videoTerreno): ?>
+
+        <div class="admin-video-actual">
+
+            <video
+                controls
+                preload="metadata"
+                class="admin-video-reproductor"
+            >
+                <source
+                    src="../../<?= htmlspecialchars(
+                        $videoTerreno['ruta_archivo'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>"
+                    type="video/mp4"
+                >
+                Tu navegador no puede reproducir este video.
+            </video>
+
+            <div class="admin-video-informacion">
+
+                <strong>Video registrado</strong>
+
+                <small>
+                    <?= number_format(
+                        $videoTerreno['peso_bytes'] / 1024 / 1024,
+                        2
+                    ) ?> MB
+                </small>
+
+            </div>
+
+            <form
+                method="POST"
+                onsubmit="return confirm('¿Seguro que deseas eliminar el video?');"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(
+                        $_SESSION['fotografias_csrf'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="accion"
+                    value="eliminar_video"
+                >
+
+                <button
+                    type="submit"
+                    class="admin-foto-btn admin-foto-btn-eliminar"
+                >
+                    Eliminar video
+                </button>
+
+            </form>
+
+        </div>
+
+        <h4>Reemplazar video</h4>
+
+    <?php else: ?>
+
+        <div class="admin-galeria-vacia">
+
+            <span>▶</span>
+
+            <strong>Esta propiedad todavía no tiene video.</strong>
+
+            <p>
+                Puedes agregar un recorrido en formato MP4.
+            </p>
+
+        </div>
+
+    <?php endif; ?>
+
+    <form
+        method="POST"
+        action="fotografias.php?id=<?= (int)$idTerreno ?>"
+        enctype="multipart/form-data"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(
+                $_SESSION['fotografias_csrf'],
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+        >
+
+        <input
+            type="hidden"
+            name="accion"
+            value="subir_video"
+        >
+
+        <div class="admin-form-grupo">
+
+            <label for="video">
+                Seleccionar video MP4
+            </label>
+
+            <input
+                type="file"
+                id="video"
+                name="video"
+                accept="video/mp4,.mp4"
+                required
+            >
+
+            <small>
+                Formato permitido: MP4.
+                Tamaño máximo: 200 MB.
+                Máximo <?= $maximoVideos ?> video por propiedad.
+            </small>
+
+        </div>
+
+        <div class="admin-formulario-acciones">
+
+            <button
+                type="submit"
+                class="admin-btn-principal"
+            >
+                <?= $videoTerreno
+                    ? 'Reemplazar video'
+                    : 'Subir video' ?>
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
 
 
             <!-- GALERÍA -->
@@ -867,7 +1537,7 @@ $fotografias = $stmtFotos->fetchAll();
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>"
-                                        alt="Fotografía del terreno"
+                                        alt="Fotografía de la propiedad"
                                         loading="lazy"
                                     >
 
@@ -973,7 +1643,7 @@ $fotografias = $stmtFotos->fetchAll();
                         <span>▧</span>
 
                         <strong>
-                            Este terreno todavía no tiene fotografías.
+                            Esta propiedad todavía no tiene fotografías.
                         </strong>
 
                         <p>
@@ -995,20 +1665,20 @@ $fotografias = $stmtFotos->fetchAll();
     <?php if ((int)$terreno['publicado'] === 1): ?>
 
         <div class="admin-mensaje-exito">
-            Este terreno ya está publicado.
+            Esta propiedad ya está publicada.
         </div>
 
-    <?php elseif (!empty($fotografias)): ?>
+    <?php elseif (!empty($fotografias) && ($_SESSION['admin_rol'] ?? '') === 'administrador'): ?>
 
         <p>
             Las fotografías están listas.
-            Puedes finalizar el registro y publicar el terreno.
+            Puedes finalizar el registro y publicar la propiedad.
         </p>
 
         <form
             method="POST"
             action="fotografias.php?id=<?= (int)$idTerreno ?>"
-            onsubmit="return confirm('¿Estás seguro de que deseas publicar este terreno?');"
+            onsubmit="return confirm('¿Estás seguro de que deseas publicar esta propiedad?');"
         >
 
             <input
@@ -1033,18 +1703,25 @@ $fotografias = $stmtFotos->fetchAll();
                     type="submit"
                     class="admin-btn-principal"
                 >
-                    Finalizar y publicar terreno
+                    Finalizar y publicar propiedad
                 </button>
 
             </div>
 
         </form>
 
+    <?php elseif (($_SESSION['admin_rol'] ?? '') !== 'administrador' && (int)$terreno['publicado'] !== 1): ?>
+
+        <p>
+            Las fotografías están listas. La publicación de propiedades
+            está reservada al administrador.
+        </p>
+
     <?php else: ?>
 
         <p>
             Primero debes subir al menos una fotografía
-            para poder publicar este terreno.
+            para poder publicar esta propiedad.
         </p>
 
     <?php endif; ?>

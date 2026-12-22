@@ -1,6 +1,7 @@
+
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
 // Verificar estado y permisos actuales de la cuenta
 require_once __DIR__ . '/../includes/verificar-sesion.php';
@@ -16,7 +17,7 @@ if (empty($_SESSION['logout_csrf'])) {
     $_SESSION['logout_csrf'] = bin2hex(random_bytes(32));
 }
 
-// Token de seguridad para eliminar terrenos
+// Token de seguridad para eliminar propiedades
 if (empty($_SESSION['eliminar_terreno_csrf'])) {
     $_SESSION['eliminar_terreno_csrf'] = bin2hex(random_bytes(32));
 }
@@ -24,7 +25,7 @@ if (empty($_SESSION['eliminar_terreno_csrf'])) {
 // Conexión con MySQL
 require_once __DIR__ . '/../../../config/conexion.php';
 
-// Consultar todos los terrenos registrados
+// Consultar todas las propiedades registradas
 $sql = "
     SELECT
         t.id,
@@ -63,12 +64,12 @@ $totalTerrenos = count($terrenos);
 $actualizado = isset($_GET['actualizado'])
     && $_GET['actualizado'] === '1';
 
-    // Resultado de la eliminación
-    $eliminado = isset($_GET['eliminado'])
-        && $_GET['eliminado'] === '1';
+// Resultado de la eliminación
+$eliminado = isset($_GET['eliminado'])
+    && $_GET['eliminado'] === '1';
 
-    $errorEliminar = isset($_GET['error'])
-        && $_GET['error'] === 'eliminar';
+$errorEliminar = isset($_GET['error'])
+    && $_GET['error'] === 'eliminar';
 
 ?>
 
@@ -80,7 +81,7 @@ $actualizado = isset($_GET['actualizado'])
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gestión de terrenos | CJINVERSIONES</title>
+    <title>Gestión de propiedades | CJINVERSIONES</title>
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
@@ -111,7 +112,7 @@ $actualizado = isset($_GET['actualizado'])
 
                 <a href="index.php" class="admin-menu-item activo">
                     <span>⌂</span>
-                    Terrenos
+                    Propiedades
                 </a>
 
                 <p class="admin-menu-titulo">SISTEMA</p>
@@ -163,7 +164,7 @@ $actualizado = isset($_GET['actualizado'])
                         GESTIÓN DE PROPIEDADES
                     </p>
 
-                    <h1>Terrenos</h1>
+                    <h1>Propiedades</h1>
 
                 </div>
 
@@ -201,29 +202,33 @@ $actualizado = isset($_GET['actualizado'])
 
             </header>
 
+
             <?php if ($actualizado): ?>
 
                 <div class="admin-mensaje-exito">
-                    ¡Los datos del terreno se actualizaron correctamente!
+                    ¡Los datos de la propiedad se actualizaron correctamente!
                 </div>
 
             <?php endif; ?>
+
 
             <?php if ($eliminado): ?>
 
                 <div class="admin-mensaje-exito">
-                    El terreno y sus fotografías se eliminaron correctamente.
+                    La propiedad, sus fotografías y sus videos se eliminaron correctamente.
                 </div>
 
             <?php endif; ?>
+
 
             <?php if ($errorEliminar): ?>
 
                 <div class="admin-formulario-error">
-                    No fue posible eliminar el terreno. Intenta nuevamente.
+                    No fue posible eliminar la propiedad. Intenta nuevamente.
                 </div>
 
             <?php endif; ?>
+
 
             <!-- ENCABEZADO DEL LISTADO -->
             <section class="admin-listado-encabezado">
@@ -233,7 +238,7 @@ $actualizado = isset($_GET['actualizado'])
                     <h2>Propiedades registradas</h2>
 
                     <p>
-                        Consulta y administra los terrenos de CJINVERSIONES.
+                        Consulta y administra las propiedades de CJINVERSIONES.
                     </p>
 
                 </div>
@@ -244,25 +249,25 @@ $actualizado = isset($_GET['actualizado'])
 
                     <span>
                         <?= $totalTerrenos === 1
-                            ? 'terreno registrado'
-                            : 'terrenos registrados' ?>
+                            ? 'propiedad registrada'
+                            : 'propiedades registradas' ?>
                     </span>
 
                 </div>
 
                 <a href="crear.php" class="admin-btn-nuevo-terreno">
-                    + Registrar nuevo terreno
+                    + Registrar nueva propiedad
                 </a>
 
             </section>
 
 
-            <!-- TABLA DE TERRENOS -->
+            <!-- TABLA DE PROPIEDADES -->
             <section class="admin-tabla-contenedor">
 
                 <div class="admin-tabla-encabezado">
 
-                    <h3>Inventario de terrenos</h3>
+                    <h3>Inventario de propiedades</h3>
 
                     <p>
                         Aquí se muestran todas las propiedades,
@@ -366,7 +371,11 @@ $actualizado = isset($_GET['actualizado'])
                                             <span class="admin-etiqueta-estado estado-<?= htmlspecialchars($terreno['estado_comercial'], ENT_QUOTES, 'UTF-8') ?>">
 
                                                 <?= htmlspecialchars(
-                                                    ucfirst($terreno['estado_comercial']),
+                                                    [
+                                                        'disponible' => 'Disponible',
+                                                        'reservado' => 'Reservada',
+                                                        'vendido' => 'Vendida'
+                                                    ][$terreno['estado_comercial']] ?? 'No disponible',
                                                     ENT_QUOTES,
                                                     'UTF-8'
                                                 ) ?>
@@ -380,7 +389,7 @@ $actualizado = isset($_GET['actualizado'])
                                             <?php if ((int)$terreno['publicado'] === 1): ?>
 
                                                 <span class="admin-etiqueta-estado estado-publicado">
-                                                    Publicado
+                                                    Publicada
                                                 </span>
 
                                             <?php else: ?>
@@ -398,7 +407,7 @@ $actualizado = isset($_GET['actualizado'])
                                             <?php if ((int)$terreno['destacado'] === 1): ?>
 
                                                 <span class="admin-etiqueta-estado estado-destacado">
-                                                    ★ Destacado
+                                                    ★ Destacada
                                                 </span>
 
                                             <?php else: ?>
@@ -412,6 +421,7 @@ $actualizado = isset($_GET['actualizado'])
                                         </td>
 
                                         <td>
+
                                             <div class="admin-acciones-terreno">
 
                                                 <a
@@ -425,45 +435,46 @@ $actualizado = isset($_GET['actualizado'])
                                                     href="fotografias.php?id=<?= (int)$terreno['id'] ?>"
                                                     class="admin-btn-fotografias"
                                                 >
-                                                    ▧ Administrar fotos
+                                                    ▧ Administrar multimedia
                                                 </a>
 
                                                 <?php if (($_SESSION['admin_rol'] ?? '') === 'administrador'): ?>
 
-                                                <form
-                                                    action="eliminar.php"
-                                                    method="POST"
-                                                    onsubmit="return confirm('¿Estás seguro de eliminar este terreno? También se eliminarán sus fotografías. Esta acción no se puede deshacer.');"
-                                                >
-
-                                                    <input
-                                                        type="hidden"
-                                                        name="csrf_token"
-                                                        value="<?= htmlspecialchars(
-                                                        $_SESSION['eliminar_terreno_csrf'],
-                                                        ENT_QUOTES,
-                                                        'UTF-8'
-                                                        ) ?>"
+                                                    <form
+                                                        action="eliminar.php"
+                                                        method="POST"
+                                                        onsubmit="return confirm('¿Estás seguro de eliminar esta propiedad? También se eliminarán sus fotografías y videos. Esta acción no se puede deshacer.');"
                                                     >
 
-                                                    <input
-                                                        type="hidden"
-                                                        name="id"
-                                                        value="<?= (int)$terreno['id'] ?>"
-                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="<?= htmlspecialchars(
+                                                                $_SESSION['eliminar_terreno_csrf'],
+                                                                ENT_QUOTES,
+                                                                'UTF-8'
+                                                            ) ?>"
+                                                        >
 
-                                                    <button
-                                                        type="submit"
-                                                        class="admin-btn-eliminar-terreno"
-                                                    >
-                                                        Eliminar terreno
-                                                    </button>
+                                                        <input
+                                                            type="hidden"
+                                                            name="id"
+                                                            value="<?= (int)$terreno['id'] ?>"
+                                                        >
 
-                                                </form>
+                                                        <button
+                                                            type="submit"
+                                                            class="admin-btn-eliminar-terreno"
+                                                        >
+                                                            Eliminar propiedad
+                                                        </button>
+
+                                                    </form>
 
                                                 <?php endif; ?>
 
                                             </div>
+
                                         </td>
 
                                     </tr>
@@ -479,7 +490,7 @@ $actualizado = isset($_GET['actualizado'])
                                         <span>▧</span>
 
                                         <strong>
-                                            Todavía no hay terrenos registrados
+                                            Todavía no hay propiedades registradas
                                         </strong>
 
                                         <p>
@@ -500,6 +511,7 @@ $actualizado = isset($_GET['actualizado'])
                 </div>
 
             </section>
+
 
             <footer class="admin-footer">
                 © <?= date('Y') ?> CJINVERSIONES. Todos los derechos reservados.

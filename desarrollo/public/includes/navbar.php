@@ -2,7 +2,7 @@
 <?php
 /*
 =========================================
-COMPONENTES
+COMPONENTE:
 BARRA DE NAVEGACIÓN PRINCIPAL
 =========================================
 */
@@ -39,8 +39,7 @@ BARRA DE NAVEGACIÓN PRINCIPAL
 
         <li>
             <a href="index.php?pagina=terrenos">
-                Terrenos
-                
+                Propiedades
             </a>
         </li>
 

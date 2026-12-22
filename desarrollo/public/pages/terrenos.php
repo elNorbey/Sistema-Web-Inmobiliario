@@ -1,8 +1,9 @@
+
 <?php
 
 require_once __DIR__ . '/../../config/conexion.php';
 
-// Obtener los terrenos publicados
+// Obtener las propiedades publicadas
 $sqlTerrenos = "
     SELECT
         t.id,
@@ -48,7 +49,7 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
 ?>
 
-<!-- Hero de terrenos -->
+<!-- Hero de propiedades -->
 <section class="terrenos-hero">
 
     <div class="terrenos-hero-overlay"></div>
@@ -62,7 +63,7 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
             </p>
 
             <h1>
-                Terrenos que inspiran
+                Propiedades que inspiran
                 <span>grandes proyectos</span>
             </h1>
 
@@ -78,7 +79,7 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
 </section>
 
-<!-- Filtros de terrenos -->
+<!-- Filtros de propiedades -->
 <section class="terrenos-filtros">
 
     <div class="container">
@@ -106,7 +107,6 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
             </div>
 
-
             <div class="filtro-grupo">
 
                 <label for="precio">
@@ -121,7 +121,6 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
                 </select>
 
             </div>
-
 
             <div class="filtro-grupo">
 
@@ -138,9 +137,8 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
             </div>
 
-
-            <button class="filtros-btn" id = "limpiarFiltros" type="button">
-                Limpiar Filtro
+            <button class="filtros-btn" id="limpiarFiltros" type="button">
+                Limpiar filtros
             </button>
 
         </div>
@@ -149,7 +147,7 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
 </section>
 
-<!-- Catalogo de terrenos -->
+<!-- Catálogo de propiedades -->
 <section class="catalogo-terrenos">
 
     <div class="container">
@@ -162,17 +160,16 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
                 </p>
 
                 <h2>
-                    Encuentra el terreno ideal
+                    Encuentra tu propiedad ideal
                 </h2>
             </div>
 
             <p class="catalogo-resultados">
                 <?= count($terrenos) ?>
-                <?= count($terrenos) === 1 ? 'terreno disponible' : 'terrenos disponibles' ?>
+                <?= count($terrenos) === 1 ? 'propiedad disponible' : 'propiedades disponibles' ?>
             </p>
 
         </div>
-
 
         <?php if (!empty($terrenos)): ?>
 
@@ -183,8 +180,8 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
                     <?php
                         $estadoTexto = [
                             'disponible' => 'Disponible',
-                            'reservado'  => 'Reservado',
-                            'vendido'    => 'Vendido'
+                            'reservado'  => 'Reservada',
+                            'vendido'    => 'Vendida'
                         ][$terreno['estado_comercial']] ?? 'No disponible';
                     ?>
 
@@ -201,7 +198,7 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
                                 <img
                                     src="<?= htmlspecialchars($terreno['imagen_portada'], ENT_QUOTES, 'UTF-8') ?>"
-                                    alt="Terreno en <?= htmlspecialchars($terreno['municipio'], ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="Propiedad en <?= htmlspecialchars($terreno['municipio'], ENT_QUOTES, 'UTF-8') ?>"
                                 >
 
                             <?php else: ?>
@@ -257,8 +254,8 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
 
             <div class="catalogo-vacio">
                 <p>
-                    Actualmente no tenemos terrenos publicados.
-                    Estamos preparando nuevas propiedades para ti.
+                    Actualmente no tenemos propiedades publicadas.
+                    Estamos preparando nuevas opciones para ti.
                 </p>
             </div>
 
@@ -267,4 +264,3 @@ $municipios = $pdo->query($sqlMunicipios)->fetchAll();
     </div>
 
 </section>
-

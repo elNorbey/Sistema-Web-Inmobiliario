@@ -4,3 +4,32 @@
 # Fotografías cargadas desde el panel administrativo
 /desarrollo/public/uploads/terrenos/*
 !/desarrollo/public/uploads/terrenos/.htaccess
+# Videos cargados desde el panel administrativo
+/desarrollo/public/uploads/videos/*
+!/desarrollo/public/uploads/videos/.htaccess
+
+# Credenciales y configuraciones privadas
+/desarrollo/config/conexion.php
+/desarrollo/private/
+*.env
+*.env.*
+*credenciales*.php
+
+# Respaldos y volcados de bases de datos
+*.zip
+*.bak
+*.sql.gz
+*.dump
+
+# Archivos multimedia pesados
+/desarrollo/public/uploads/videos/*.mp4
+/desarrollo/public/uploads/terrenos/*
+!/desarrollo/public/uploads/terrenos/.htaccess
+
+# Mantener reglas de protección
+!/desarrollo/public/uploads/videos/.htaccess
+
+# Documentacion interna de seguridad
+/docs/seguridad/INFORME-AUDITORIA-2026-12-21.txt
+/docs/seguridad/INSTRUCCIONES-CORRECCIONES.txt
+

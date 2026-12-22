@@ -1,14 +1,13 @@
-
 <?php
 
-session_start();
+// La sesión se inicializa de forma centralizada en verificar-sesion.php.
 
-// Verificar estado y permisos actuales de la cuenta
+// Verificar estado y permisos actuales de la cuenta.
 require_once __DIR__ . '/../includes/verificar-sesion.php';
 
 // ==========================================
 // PROTEGER EL ACCESO
-// Solo el administrador puede eliminar terrenos.
+// Solo el administrador puede eliminar propiedades.
 // ==========================================
 
 if (
@@ -16,7 +15,7 @@ if (
     ($_SESSION['admin_rol'] ?? '') !== 'administrador'
 ) {
     http_response_code(403);
-    exit('No tienes permisos para eliminar terrenos.');
+    exit('No tienes permisos para eliminar propiedades.');
 }
 
 // ==========================================
@@ -44,7 +43,7 @@ if (
 }
 
 // ==========================================
-// VALIDAR ID DEL TERRENO
+// VALIDAR ID DE LA PROPIEDAD
 // ==========================================
 
 $idTerreno = filter_var(
@@ -54,7 +53,7 @@ $idTerreno = filter_var(
 
 if (!$idTerreno || $idTerreno < 1) {
     http_response_code(400);
-    exit('El identificador del terreno no es válido.');
+    exit('El identificador de la propiedad no es válido.');
 }
 
 // ==========================================
@@ -63,17 +62,24 @@ if (!$idTerreno || $idTerreno < 1) {
 
 require_once __DIR__ . '/../../../config/conexion.php';
 
-// Directorio físico de las fotografías.
-$directorioUploads =
-    dirname(__DIR__, 2) .
-    DIRECTORY_SEPARATOR . 'uploads' .
-    DIRECTORY_SEPARATOR . 'terrenos';
+// Directorios físicos.
+$directorioUploads = dirname(__DIR__, 2)
+    . DIRECTORY_SEPARATOR . 'uploads'
+    . DIRECTORY_SEPARATOR . 'terrenos';
+
+$directorioVideos = dirname(__DIR__, 2)
+    . DIRECTORY_SEPARATOR . 'uploads'
+    . DIRECTORY_SEPARATOR . 'videos';
+
+// ==========================================
+// OBTENER Y ELIMINAR REGISTROS
+// ==========================================
 
 try {
 
     $pdo->beginTransaction();
 
-    // Comprobar que el terreno exista y bloquear su registro.
+    // Comprobar que la propiedad exista y bloquear su registro.
     $consultaTerreno = $pdo->prepare("
         SELECT id
         FROM terrenos
@@ -91,11 +97,14 @@ try {
         $pdo->rollBack();
 
         http_response_code(404);
-        exit('El terreno no existe.');
+        exit('La propiedad no existe.');
 
     }
 
-    // Obtener las rutas de las fotografías asociadas.
+    // ==========================================
+    // OBTENER FOTOGRAFÍAS
+    // ==========================================
+
     $consultaFotos = $pdo->prepare("
         SELECT ruta_imagen
         FROM fotos_terreno
@@ -108,9 +117,29 @@ try {
 
     $rutasFotos = $consultaFotos->fetchAll(PDO::FETCH_COLUMN);
 
-    // Eliminar el terreno.
-    // La clave foránea elimina sus registros de fotografías
-    // mediante ON DELETE CASCADE.
+    // ==========================================
+    // OBTENER VIDEO
+    // ==========================================
+
+    $consultaVideo = $pdo->prepare("
+        SELECT ruta_archivo
+        FROM videos_terreno
+        WHERE terreno_id = :id
+    ");
+
+    $consultaVideo->execute([
+        'id' => $idTerreno
+    ]);
+
+    $rutasVideos = $consultaVideo->fetchAll(PDO::FETCH_COLUMN);
+
+    // ==========================================
+    // ELIMINAR PROPIEDAD
+    // ==========================================
+
+    // Las claves foráneas eliminan automáticamente
+    // los registros relacionados de fotografías y videos.
+
     $eliminarTerreno = $pdo->prepare("
         DELETE FROM terrenos
         WHERE id = :id
@@ -130,7 +159,7 @@ try {
     }
 
     error_log(
-        'Error al eliminar terreno: ' . $e->getMessage()
+        'Error al eliminar propiedad: ' . $e->getMessage()
     );
 
     header('Location: index.php?error=eliminar');
@@ -139,56 +168,94 @@ try {
 }
 
 // ==========================================
-// ELIMINAR ARCHIVOS FÍSICOS
+// FUNCIÓN PARA ELIMINAR ARCHIVOS
 // ==========================================
 
-$baseReal = realpath($directorioUploads);
+function eliminarArchivoSeguro(
+    string $directorio,
+    string $rutaRelativa,
+    string $prefijoEsperado
+): void {
 
-if ($baseReal !== false) {
+    // Comprobar que la ruta relativa corresponda
+    // al directorio esperado.
 
-    foreach ($rutasFotos as $rutaFoto) {
+    if (!str_starts_with($rutaRelativa, $prefijoEsperado)) {
+        return;
+    }
 
-        if (
-            !is_string($rutaFoto) ||
-            !str_starts_with($rutaFoto, 'uploads/terrenos/')
-        ) {
-            continue;
-        }
+    $baseReal = realpath($directorio);
 
-        // Evitar rutas externas al directorio de fotografías.
-        $nombreArchivo = basename($rutaFoto);
+    if ($baseReal === false) {
+        return;
+    }
 
-        if ($nombreArchivo === '' || $nombreArchivo === '.') {
-            continue;
-        }
+    // Obtener únicamente el nombre del archivo.
+    $nombreArchivo = basename($rutaRelativa);
 
-        $rutaArchivo = realpath(
-            $directorioUploads .
-            DIRECTORY_SEPARATOR .
-            $nombreArchivo
-        );
+    if ($nombreArchivo === '' || $nombreArchivo === '.') {
+        return;
+    }
 
-        if (
-            $rutaArchivo !== false &&
-            is_file($rutaArchivo) &&
-            str_starts_with(
-                $rutaArchivo,
-                $baseReal . DIRECTORY_SEPARATOR
-            )
-        ) {
+    $rutaArchivo = realpath(
+        $directorio . DIRECTORY_SEPARATOR . $nombreArchivo
+    );
 
-            if (!unlink($rutaArchivo)) {
+    // Comprobar que sea un archivo dentro del directorio permitido.
+    if (
+        $rutaArchivo !== false &&
+        is_file($rutaArchivo) &&
+        str_starts_with(
+            $rutaArchivo,
+            $baseReal . DIRECTORY_SEPARATOR
+        )
+    ) {
 
-                error_log(
-                    'No se pudo eliminar la fotografía: ' .
-                    $rutaArchivo
-                );
+        if (!unlink($rutaArchivo)) {
 
-            }
+            error_log(
+                'No se pudo eliminar el archivo: ' . $rutaArchivo
+            );
 
         }
 
     }
+
+}
+
+// ==========================================
+// ELIMINAR FOTOGRAFÍAS FÍSICAS
+// ==========================================
+
+foreach ($rutasFotos as $rutaFoto) {
+
+    if (!is_string($rutaFoto)) {
+        continue;
+    }
+
+    eliminarArchivoSeguro(
+        $directorioUploads,
+        $rutaFoto,
+        'uploads/terrenos/'
+    );
+
+}
+
+// ==========================================
+// ELIMINAR VIDEOS FÍSICOS
+// ==========================================
+
+foreach ($rutasVideos as $rutaVideo) {
+
+    if (!is_string($rutaVideo)) {
+        continue;
+    }
+
+    eliminarArchivoSeguro(
+        $directorioVideos,
+        $rutaVideo,
+        'uploads/videos/'
+    );
 
 }
 
