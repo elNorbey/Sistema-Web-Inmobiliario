@@ -348,6 +348,8 @@ $registroExitoso = isset($_GET['creado']) && $_GET['creado'] === '1';
         crossorigin=""
     ></script>
 
+    <?php require __DIR__ . '/../includes/favicon.php'; ?>
+
 </head>
 
 <body class="admin-body">

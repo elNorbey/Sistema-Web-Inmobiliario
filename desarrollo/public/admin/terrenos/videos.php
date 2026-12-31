@@ -22,13 +22,13 @@ if (
 // ==========================================
 
 require_once __DIR__ . '/../../../config/conexion.php';
+require_once __DIR__ . '/../../../config/limites.php';
 require_once __DIR__ . '/../../../config/validar-video.php';
 
 // Límite de videos por propiedad.
 $maximoVideos = 1;
 
-// Tamaño máximo: 200 MB.
-$maximoPeso = 200 * 1024 * 1024;
+$maximoPeso = MAX_VIDEO_MB * 1024 * 1024;
 
 // Directorio físico.
 $directorioVideos =
@@ -209,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $archivo['size'] > $maximoPeso
                 ) {
 
-                    $errores[] = 'El video supera los 200 MB o no es válido.';
+                    $errores[] = 'El video supera los ' . MAX_VIDEO_MB . ' MB o no es válido.';
 
                 } else {
 
@@ -484,6 +484,8 @@ if (isset($_GET['eliminado'])) {
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
+    <?php require __DIR__ . '/../includes/favicon.php'; ?>
+
 </head>
 
 <body class="admin-body">
@@ -521,7 +523,7 @@ if (isset($_GET['eliminado'])) {
 
                 <p>
                     Formato permitido: MP4.
-                    Tamaño máximo: 200 MB.
+                    Tamaño máximo: <?= MAX_VIDEO_MB ?> MB.
                 </p>
 
                 <?php if ($mensajeExito !== ''): ?>

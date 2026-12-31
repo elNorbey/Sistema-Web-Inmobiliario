@@ -80,6 +80,8 @@ $creado = isset($_GET['creado'])
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
+    <?php require __DIR__ . '/../includes/favicon.php'; ?>
+
 </head>
 
 <body class="admin-body">

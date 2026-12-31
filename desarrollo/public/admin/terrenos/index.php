@@ -85,6 +85,8 @@ $errorEliminar = isset($_GET['error'])
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
+    <?php require __DIR__ . '/../includes/favicon.php'; ?>
+
 </head>
 
 <body class="admin-body">

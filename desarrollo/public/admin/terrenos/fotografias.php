@@ -23,6 +23,7 @@ if (
 // ==========================================
 
 require_once __DIR__ . '/../../../config/conexion.php';
+require_once __DIR__ . '/../../../config/limites.php';
 require_once __DIR__ . '/../../../config/validar-video.php';
 
 $idTerreno = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -59,8 +60,7 @@ $rutaPublicaVideos = 'uploads/videos/';
 // Límite de videos por propiedad.
 $maximoVideos = 1;
 
-// Tamaño máximo: 200 MB.
-$maximoPesoVideo = 200 * 1024 * 1024;
+$maximoPesoVideo = MAX_VIDEO_MB * 1024 * 1024;
 
 
 // Formatos permitidos
@@ -542,7 +542,7 @@ elseif ($accion === 'subir_video') {
             $archivo['size'] > $maximoPesoVideo
         ) {
 
-            $errores[] = 'El video supera los 200 MB o no es válido.';
+            $errores[] = 'El video supera los ' . MAX_VIDEO_MB . ' MB o no es válido.';
 
         } else {
 
@@ -1205,6 +1205,8 @@ $videoTerreno = $stmtVideo->fetch(PDO::FETCH_ASSOC);
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
 
+    <?php require __DIR__ . '/../includes/favicon.php'; ?>
+
 </head>
 
 <body class="admin-body">
@@ -1487,7 +1489,7 @@ $videoTerreno = $stmtVideo->fetch(PDO::FETCH_ASSOC);
 
             <small>
                 Formato permitido: MP4.
-                Tamaño máximo: 200 MB.
+                Tamaño máximo: <?= MAX_VIDEO_MB ?> MB.
                 Máximo <?= $maximoVideos ?> video por propiedad.
             </small>
 

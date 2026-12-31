@@ -28,6 +28,13 @@ Este archivo sera reutilizado por todas las paginas del sitio
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <!-- Identidad visual: favicon CJINVERSIONES -->
+    <link rel="icon" href="assets/img/favicon/favicon.ico?v=1" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32x32.png?v=1">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon/favicon-16x16.png?v=1">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-touch-icon.png?v=1">
+    <link rel="manifest" href="assets/img/favicon/site.webmanifest">
+
     <!-- Descripcion para buscadores (SEO) -->
     <meta name="description"
           content="Descubre propiedades en venta en diferentes ubicaciones de Guatemala. Encuentra opciones para invertir, construir y desarrollar tus proyectos.">

@@ -1,0 +1,29 @@
+CJINVERSIONES - FAVICON DEL PANEL ADMINISTRATIVO
+
+CAMBIOS
+- El favicon verde del sitio público se conserva sin cambios.
+- Se agrega un favicon blanco independiente para el panel administrativo.
+- El parcial desarrollo/public/admin/includes/favicon.php centraliza las etiquetas <link>.
+- Las páginas HTML del panel incluyen ese parcial.
+- El límite MAX_VIDEO_MB=400 existente en desarrollo/config/limites.php se conserva sin cambios.
+
+ARCHIVOS MODIFICADOS
+- desarrollo/public/admin/dashboard.php
+- desarrollo/public/admin/login.php
+- desarrollo/public/admin/terrenos/crear.php
+- desarrollo/public/admin/terrenos/editar.php
+- desarrollo/public/admin/terrenos/fotografias.php
+- desarrollo/public/admin/terrenos/index.php
+- desarrollo/public/admin/terrenos/videos.php
+- desarrollo/public/admin/usuarios/crear.php
+- desarrollo/public/admin/usuarios/editar.php
+- desarrollo/public/admin/usuarios/index.php
+
+ARCHIVOS NUEVOS
+- desarrollo/public/admin/includes/favicon.php
+- desarrollo/public/assets/img/favicon-admin/ (favicon.ico y PNG 16, 32, 48, 64 + fuente)
+
+NOTAS
+- Las referencias del favicon administrativo son absolutas desde la raíz del sitio (/assets/...), adecuadas para el DocumentRoot actual (public_html / desarrollo/public).
+- El cambio no modifica credenciales, base de datos, uploads ni configuración de PHP.
+- El ZIP de integración no incluye .git, credenciales ni videos.
