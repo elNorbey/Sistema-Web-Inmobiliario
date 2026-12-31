@@ -1,0 +1,39 @@
+CJINVERSIONES - ACTUALIZACION DE VALIDACION MP4 PARA HOSTING SIN proc_open
+
+ARCHIVOS INCLUIDOS
+- desarrollo/config/validar-video.php
+- desarrollo/public/admin/terrenos/videos.php
+- desarrollo/public/admin/terrenos/fotografias.php
+
+INSTALACION
+1. Haz una copia de seguridad de esos tres archivos en tu proyecto local.
+2. Extrae este ZIP en la raiz del proyecto Sistema-Web-Inmobiliario.
+3. Permite reemplazar los tres archivos.
+4. No reemplaces limites.php: MAX_VIDEO_MB permanece en 400.
+5. No necesitas configurar FFPROBE_BIN para esta validacion.
+
+CAMBIO TECNICO
+- Se elimina la dependencia de FFprobe y proc_open.
+- La validacion lee las cajas ISO BMFF del MP4 directamente en PHP.
+- Comprueba marcas compatibles, las cajas ftyp/moov/mdat y que exista una pista hdlr de tipo vide.
+- La misma validacion se utiliza en videos.php y en la carga de video desde fotografias.php.
+- Se elimina el rechazo basado exclusivamente en el MIME reportado por Fileinfo; la estructura MP4 se valida directamente.
+- La validacion no decodifica todos los fotogramas ni certifica la integridad completa del codec. Para eso haria falta FFmpeg/FFprobe o una biblioteca equivalente disponible en el servidor.
+
+PRUEBAS REALIZADAS EN ESTE ENTORNO
+- Sintaxis PHP de los tres archivos: correcta.
+- MP4 real de prueba con moov antes de mdat: aceptado.
+- MP4 real de prueba con moov despues de mdat: aceptado.
+- MP4 de solo audio: rechazado.
+- Archivo que no es MP4: rechazado.
+- Pruebas realizadas con proc_open, shell_exec, exec, passthru y popen deshabilitados.
+
+PENDIENTE EN TU XAMPP
+- Reemplaza los archivos y vuelve a probar el video real de 329 MB.
+- Comprueba que el video se reproduzca desde el panel.
+
+PENDIENTE EN HOSTINGER
+- Configuracion PHP ya reportada por el usuario: upload_max_filesize 1024M, post_max_size 1536M, max_execution_time 360 y max_input_time 360.
+- Esta actualizacion elimina la necesidad de FFprobe y proc_open para validar el contenedor.
+- Antes de desplegar, realizar respaldo de los tres archivos existentes.
+- Probar subida, almacenamiento, reproduccion y eliminacion en produccion con un MP4 de prueba.

@@ -546,23 +546,11 @@ elseif ($accion === 'subir_video') {
 
         } else {
 
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($archivo['tmp_name']);
-
             $errorValidacion = null;
 
-            if ($mime !== 'video/mp4') {
+            if (!validarVideoMp4($archivo['tmp_name'], $errorValidacion)) {
 
-                $errores[] = 'El archivo debe ser un video MP4 válido.';
-
-            } elseif (
-                !validarVideoMp4ConFFprobe(
-                    $archivo['tmp_name'],
-                    $errorValidacion
-                )
-            ) {
-
-                // No mostrar detalles internos de FFprobe al usuario.
+                // Validación estructural MP4 sin depender de FFprobe ni procesos externos.
                 error_log(
                     'Validación MP4 rechazada: ' .
                     ($errorValidacion ?? 'motivo no especificado')
@@ -1204,8 +1192,6 @@ $videoTerreno = $stmtVideo->fetch(PDO::FETCH_ASSOC);
     <title>Fotografías de la propiedad | CJINVERSIONES</title>
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
-
-    <?php require __DIR__ . '/../includes/favicon.php'; ?>
 
 </head>
 

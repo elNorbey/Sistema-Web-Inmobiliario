@@ -1,201 +1,269 @@
 <?php
 declare(strict_types=1);
 
-/*
-|--------------------------------------------------------------------------
-| CONFIGURACIÓN DE FFPROBE
-|--------------------------------------------------------------------------
-*/
-
-// En producción define la variable de entorno FFPROBE_BIN con la ruta instalada en el servidor.
-// El valor alternativo conserva la configuración local actual.
-if (!defined('FFPROBE_BIN')) {
-    define(
-        'FFPROBE_BIN',
-        getenv('FFPROBE_BIN') ?: ''
-    );
-}
-
 /**
- * Comprueba que el archivo sea un contenedor MP4 legible
- * y que contenga al menos una pista de video.
+ * Validación estructural de videos MP4 mediante lectura de cajas ISO Base Media File Format.
+ *
+ * No ejecuta FFmpeg/FFprobe ni requiere proc_open(), shell_exec() u otros procesos externos.
+ * Comprueba que el archivo tenga una marca compatible con MP4, cajas ftyp/moov/mdat
+ * correctamente delimitadas y al menos una pista cuyo handler sea "vide".
+ *
+ * Nota: esta comprobación valida la estructura del contenedor y la presencia de una pista
+ * de video; no decodifica todos los fotogramas ni garantiza que el códec esté íntegro.
  */
-function validarVideoMp4ConFFprobe(string $rutaArchivo, ?string &$error = null): bool
+function validarVideoMp4(string $rutaArchivo, ?string &$error = null): bool
 {
     $error = null;
-
-    if (!is_file(FFPROBE_BIN) || !is_readable(FFPROBE_BIN)) {
-        $error = 'El servicio de validación no está disponible.';
-        error_log('FFprobe no está disponible en la ruta configurada: ' . FFPROBE_BIN);
-        return false;
-    }
 
     if (!is_file($rutaArchivo) || !is_readable($rutaArchivo)) {
         $error = 'El archivo de video no se puede leer.';
         return false;
     }
 
-    $tamano = filesize($rutaArchivo);
-    if ($tamano === false || $tamano <= 0) {
-        $error = 'El archivo de video está vacío o no se puede leer.';
+    $tamanoArchivo = filesize($rutaArchivo);
+    if ($tamanoArchivo === false || $tamanoArchivo < 24) {
+        $error = 'El archivo está vacío o es demasiado pequeño para ser un MP4.';
         return false;
     }
 
-    if (!function_exists('proc_open')) {
-        $error = 'La validación no está habilitada en el servidor.';
+    $archivo = @fopen($rutaArchivo, 'rb');
+    if ($archivo === false) {
+        $error = 'No fue posible abrir el archivo de video.';
         return false;
     }
-
-    $comando = [
-        FFPROBE_BIN,
-        '-v', 'error',
-        '-protocol_whitelist', 'file,pipe',
-        '-show_entries', 'format=format_name:stream=codec_type',
-        '-of', 'json',
-        $rutaArchivo,
-    ];
-
-    $descriptores = [
-        0 => ['pipe', 'r'],
-        1 => ['pipe', 'w'],
-        2 => ['pipe', 'w'],
-    ];
-
-    $proceso = null;
-    $pipes = [];
-    $procesoCerrado = false;
 
     try {
-        $proceso = proc_open(
-            $comando,
-            $descriptores,
-            $pipes,
-            null,
-            null,
-            ['bypass_shell' => true]
-        );
-
-        if (!is_resource($proceso)) {
-            $error = 'No fue posible iniciar el servicio de validación.';
-            return false;
-        }
-
-        if (isset($pipes[0]) && is_resource($pipes[0])) {
-            fclose($pipes[0]);
-            unset($pipes[0]);
-        }
-
-        stream_set_blocking($pipes[1], false);
-        stream_set_blocking($pipes[2], false);
-
-        $salida = '';
-        $salidaError = '';
-        $inicio = microtime(true);
-        $tiempoLimite = 30;
-        $codigoSalida = null;
-
-        do {
-            $fragmentoSalida = stream_get_contents($pipes[1]);
-            $fragmentoError = stream_get_contents($pipes[2]);
-
-            if ($fragmentoSalida !== false) {
-                $salida .= $fragmentoSalida;
-            }
-            if ($fragmentoError !== false) {
-                $salidaError .= $fragmentoError;
+        /**
+         * Lee únicamente la cabecera de una caja y valida que quede dentro del contenedor padre.
+         * Devuelve null cuando la estructura o los tamaños no son válidos.
+         */
+        $leerCaja = static function (int $desplazamiento, int $limite) use ($archivo): ?array {
+            if ($desplazamiento < 0 || $limite < $desplazamiento || ($limite - $desplazamiento) < 8) {
+                return null;
             }
 
-            if (strlen($salida) > 65536 || strlen($salidaError) > 65536) {
-                $error = 'La respuesta del servicio de validación superó el límite permitido.';
-                proc_terminate($proceso);
+            if (fseek($archivo, $desplazamiento, SEEK_SET) !== 0) {
+                return null;
+            }
+
+            $cabecera = fread($archivo, 8);
+            if ($cabecera === false || strlen($cabecera) !== 8) {
+                return null;
+            }
+
+            $tamano32 = unpack('Ntamaño', substr($cabecera, 0, 4))['tamaño'];
+            $tipo = substr($cabecera, 4, 4);
+            $longitudCabecera = 8;
+
+            if ($tamano32 === 1) {
+                $tamanoExtendido = fread($archivo, 8);
+                if ($tamanoExtendido === false || strlen($tamanoExtendido) !== 8) {
+                    return null;
+                }
+
+                $partes = unpack('Nalto/Nbajo', $tamanoExtendido);
+
+                // El proyecto admite como máximo 400 MB por video; no necesita cajas > 4 GB.
+                if ($partes['alto'] !== 0) {
+                    return null;
+                }
+
+                $tamanoCaja = $partes['bajo'];
+                $longitudCabecera = 16;
+            } elseif ($tamano32 === 0) {
+                $tamanoCaja = $limite - $desplazamiento;
+            } else {
+                $tamanoCaja = $tamano32;
+            }
+
+            if (
+                $tamanoCaja < $longitudCabecera ||
+                $tamanoCaja > ($limite - $desplazamiento)
+            ) {
+                return null;
+            }
+
+            return [
+                'tipo' => $tipo,
+                'inicio' => $desplazamiento,
+                'datos' => $desplazamiento + $longitudCabecera,
+                'fin' => $desplazamiento + $tamanoCaja,
+                'tamaño' => $tamanoCaja,
+                'cabecera' => $longitudCabecera,
+            ];
+        };
+
+        $marcasMp4Permitidas = [
+            'isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'iso7', 'iso8', 'iso9', 'iso10',
+            'mp41', 'mp42', 'mp71', 'avc1', 'M4V ', 'MSNV', 'dash', 'cmfc', 'cmfs', 'F4V ',
+            '3gp4', '3gp5', '3gp6', '3gp7', '3g2a', '3g2b', '3g2c',
+        ];
+
+        $tieneFtyp = false;
+        $tieneMdat = false;
+        $cajaMoov = null;
+        $posicion = 0;
+        $cantidadCajas = 0;
+
+        // Recorre las cajas principales sin cargar el contenido multimedia en memoria.
+        while ($posicion < $tamanoArchivo) {
+            if (++$cantidadCajas > 10000) {
+                $error = 'El archivo contiene demasiadas cajas MP4.';
                 return false;
             }
 
-            $estado = proc_get_status($proceso);
-            if (!$estado['running']) {
-                $codigoSalida = $estado['exitcode'];
-                break;
-            }
-
-            if ((microtime(true) - $inicio) > $tiempoLimite) {
-                $error = 'La validación excedió el tiempo permitido.';
-                proc_terminate($proceso);
+            $caja = $leerCaja($posicion, $tamanoArchivo);
+            if ($caja === null) {
+                $error = 'La estructura de cajas MP4 está dañada o incompleta.';
                 return false;
             }
 
-            usleep(100000);
-        } while (true);
+            if ($caja['tipo'] === 'ftyp') {
+                if ($tieneFtyp || ($caja['tamaño'] - $caja['cabecera']) < 8) {
+                    $error = 'La identificación del contenedor MP4 no es válida.';
+                    return false;
+                }
 
-        // Leer cualquier dato que haya quedado en los búferes.
-        $restoSalida = stream_get_contents($pipes[1]);
-        $restoError = stream_get_contents($pipes[2]);
-        if ($restoSalida !== false) {
-            $salida .= $restoSalida;
-        }
-        if ($restoError !== false) {
-            $salidaError .= $restoError;
-        }
+                $longitudDatos = $caja['tamaño'] - $caja['cabecera'];
+                if ($longitudDatos > 4096 || ($longitudDatos % 4) !== 0) {
+                    $error = 'La caja ftyp del archivo MP4 no es válida.';
+                    return false;
+                }
 
-        fclose($pipes[1]);
-        fclose($pipes[2]);
-        unset($pipes[1], $pipes[2]);
+                if (fseek($archivo, $caja['datos'], SEEK_SET) !== 0) {
+                    $error = 'No fue posible leer la identificación del MP4.';
+                    return false;
+                }
 
-        // En algunos entornos proc_close() devuelve -1 después de proc_get_status().
-        // Por eso usamos el código capturado cuando el proceso terminó.
-        $codigoCierre = proc_close($proceso);
-        $procesoCerrado = true;
-        if (($codigoSalida === null || $codigoSalida === -1) && $codigoCierre !== -1) {
-            $codigoSalida = $codigoCierre;
-        }
+                $datosFtyp = fread($archivo, $longitudDatos);
+                if ($datosFtyp === false || strlen($datosFtyp) !== $longitudDatos) {
+                    $error = 'La identificación del MP4 está incompleta.';
+                    return false;
+                }
 
-        if ($codigoSalida !== 0) {
-            $error = 'FFprobe no pudo interpretar correctamente el video.';
-            error_log(
-                'FFprobe finalizó con código: ' . var_export($codigoSalida, true)
-                . '. Detalle: ' . substr($salidaError, 0, 2000)
-            );
-            return false;
-        }
+                $marcas = [substr($datosFtyp, 0, 4)];
+                for ($i = 8; $i + 4 <= strlen($datosFtyp); $i += 4) {
+                    $marcas[] = substr($datosFtyp, $i, 4);
+                }
 
-        $datos = json_decode($salida, true);
-        if (!is_array($datos)) {
-            $error = 'La respuesta del servicio de validación no es válida.';
-            error_log('FFprobe devolvió una respuesta JSON inválida.');
-            return false;
-        }
+                if (count(array_intersect($marcasMp4Permitidas, $marcas)) === 0) {
+                    $error = 'El contenedor no declara una marca compatible con MP4.';
+                    return false;
+                }
 
-        $formatos = $datos['format']['format_name'] ?? '';
-        $esMp4 = is_string($formatos)
-            && in_array('mp4', explode(',', $formatos), true);
-
-        $tieneVideo = false;
-        foreach (($datos['streams'] ?? []) as $pista) {
-            if (($pista['codec_type'] ?? '') === 'video') {
-                $tieneVideo = true;
-                break;
+                $tieneFtyp = true;
+            } elseif ($caja['tipo'] === 'moov') {
+                if ($cajaMoov !== null) {
+                    $error = 'El archivo contiene más de una caja moov.';
+                    return false;
+                }
+                $cajaMoov = $caja;
+            } elseif ($caja['tipo'] === 'mdat') {
+                if ($caja['tamaño'] <= $caja['cabecera']) {
+                    $error = 'La caja mdat no contiene datos multimedia.';
+                    return false;
+                }
+                $tieneMdat = true;
             }
+
+            $posicion = $caja['fin'];
         }
 
-        if (!$esMp4 || !$tieneVideo) {
-            $error = 'El archivo no es un MP4 válido o no contiene video.';
+        if (!$tieneFtyp || $cajaMoov === null || !$tieneMdat) {
+            $error = 'El archivo no contiene todas las estructuras necesarias de un MP4.';
+            return false;
+        }
+
+        // Recorre moov -> trak -> mdia -> hdlr para comprobar una pista de video.
+        $tienePistaVideo = false;
+        $posicionMoov = $cajaMoov['datos'];
+        $cajasMoov = 0;
+
+        while ($posicionMoov < $cajaMoov['fin']) {
+            if (++$cajasMoov > 10000) {
+                $error = 'La caja moov contiene demasiados elementos.';
+                return false;
+            }
+
+            $cajaTrak = $leerCaja($posicionMoov, $cajaMoov['fin']);
+            if ($cajaTrak === null) {
+                $error = 'La estructura interna de moov está dañada.';
+                return false;
+            }
+
+            if ($cajaTrak['tipo'] === 'trak') {
+                $posicionTrak = $cajaTrak['datos'];
+                $cajasTrak = 0;
+
+                while ($posicionTrak < $cajaTrak['fin']) {
+                    if (++$cajasTrak > 10000) {
+                        $error = 'Una pista MP4 contiene demasiados elementos.';
+                        return false;
+                    }
+
+                    $cajaMdia = $leerCaja($posicionTrak, $cajaTrak['fin']);
+                    if ($cajaMdia === null) {
+                        $error = 'La estructura interna de una pista MP4 está dañada.';
+                        return false;
+                    }
+
+                    if ($cajaMdia['tipo'] === 'mdia') {
+                        $posicionMdia = $cajaMdia['datos'];
+                        $cajasMdia = 0;
+
+                        while ($posicionMdia < $cajaMdia['fin']) {
+                            if (++$cajasMdia > 10000) {
+                                $error = 'La información multimedia contiene demasiados elementos.';
+                                return false;
+                            }
+
+                            $cajaInterna = $leerCaja($posicionMdia, $cajaMdia['fin']);
+                            if ($cajaInterna === null) {
+                                $error = 'La estructura interna de mdia está dañada.';
+                                return false;
+                            }
+
+                            if ($cajaInterna['tipo'] === 'hdlr') {
+                                // hdlr: FullBox (4) + pre_defined (4) + handler_type (4).
+                                if (($cajaInterna['tamaño'] - $cajaInterna['cabecera']) < 12) {
+                                    $error = 'La información de una pista MP4 está incompleta.';
+                                    return false;
+                                }
+
+                                if (fseek($archivo, $cajaInterna['datos'] + 8, SEEK_SET) !== 0) {
+                                    $error = 'No fue posible leer el tipo de pista MP4.';
+                                    return false;
+                                }
+
+                                $tipoPista = fread($archivo, 4);
+                                if ($tipoPista === 'vide') {
+                                    $tienePistaVideo = true;
+                                    break 3;
+                                }
+                            }
+
+                            $posicionMdia = $cajaInterna['fin'];
+                        }
+                    }
+
+                    $posicionTrak = $cajaMdia['fin'];
+                }
+            }
+
+            $posicionMoov = $cajaTrak['fin'];
+        }
+
+        if (!$tienePistaVideo) {
+            $error = 'El MP4 no contiene una pista de video.';
             return false;
         }
 
         return true;
     } catch (Throwable $e) {
-        $error = 'Ocurrió un error durante la validación.';
-        error_log('Error FFprobe: ' . $e->getMessage());
+        $error = 'Ocurrió un error al validar la estructura del MP4.';
+        error_log('Error en validación estructural MP4: ' . $e->getMessage());
         return false;
     } finally {
-        foreach ($pipes as $pipe) {
-            if (is_resource($pipe)) {
-                fclose($pipe);
-            }
-        }
-
-        if (is_resource($proceso) && !$procesoCerrado) {
-            @proc_terminate($proceso);
-            @proc_close($proceso);
-        }
+        fclose($archivo);
     }
 }

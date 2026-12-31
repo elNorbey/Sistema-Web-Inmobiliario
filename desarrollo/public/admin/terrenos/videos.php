@@ -213,24 +213,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } else {
 
-                    // Comprobar el MIME detectado por el servidor.
-                    $finfo = new finfo(FILEINFO_MIME_TYPE);
-                    $mime = $finfo->file($archivo['tmp_name']);
-
                     $errorValidacion = null;
 
-                    if ($mime !== 'video/mp4') {
+                    if (!validarVideoMp4($archivo['tmp_name'], $errorValidacion)) {
 
-                        $errores[] = 'El archivo debe ser un video MP4 válido.';
-
-                    } elseif (
-                        !validarVideoMp4ConFFprobe(
-                            $archivo['tmp_name'],
-                            $errorValidacion
-                        )
-                    ) {
-
-                        // Guardar el motivo técnico en el log, no mostrarlo al usuario.
+                        // La validación estructural reemplaza FFprobe y no ejecuta procesos externos.
                         error_log(
                             'Validación MP4 rechazada: ' .
                             ($errorValidacion ?? 'motivo no especificado')
@@ -483,8 +470,6 @@ if (isset($_GET['eliminado'])) {
     <title>Administrar video | CJINVERSIONES</title>
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
-
-    <?php require __DIR__ . '/../includes/favicon.php'; ?>
 
 </head>
 
